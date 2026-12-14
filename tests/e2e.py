@@ -171,7 +171,7 @@ with sync_playwright() as p:
     check(-5 <= offer_top < 300, f"tree section scrolled into view ({offer_top:.0f}px)")
     check(page.locator("#offer").get_by_role("radio").count() == 2, "only the size choice remains (no configuration radios)")
     check(page.get_by_text("Complete Christmas Bundle").count() == 0, "no Complete Christmas Bundle product anywhere on the page")
-    expect(page.locator("#offer-price")).to_contain_text("$67.90")
+    expect(page.locator("#offer-price")).to_contain_text("$43.90")
 
     # 6a. Hero → product transition: no tear remnants; the banner scrolls normally; the product
     # columns rise in with the scroll (CSS scroll-driven), reverse on the way up, never shift layout.
@@ -222,7 +222,7 @@ with sync_playwright() as p:
     rs = rm.evaluate("[...document.querySelectorAll('#offer .rise-in')].map(e => [getComputedStyle(e).animationName, +getComputedStyle(e).opacity])")
     check(all(a == "none" and o == 1 for a, o in rs) and rm.locator(".hero-hit").count() == 1, f"reduced motion: no transition, content fully visible {rs}")
     rm.locator("#offer label", has_text="Large 7 ft").first.click()
-    expect(rm.locator("#offer-price")).to_contain_text("$83.90")
+    expect(rm.locator("#offer-price")).to_contain_text("$47.90")
     check(True, "reduced motion: shopping works")
     rctx.close()
 
@@ -379,7 +379,7 @@ with sync_playwright() as p:
     rp.context.close()
 
     # 6e. One tree in two sizes plus independent optional accessories, through to the cart.
-    SIZE = {"Standard 6 ft": ("$67.90", '47.2" × 47.2" × 72"'), "Large 7 ft": ("$83.90", '53.1" × 53.1" × 84"')}
+    SIZE = {"Standard 6 ft": ("$43.90", '47.2" × 47.2" × 72"'), "Large 7 ft": ("$47.90", '53.1" × 53.1" × 84"')}
     ACC = {"christmas-ornament-set": ("Christmas Ornament Set", "$16.90"),
            "illuminated-star-tree-topper": ("Illuminated Christmas Tree Star Topper", "$14.90"),
 }
@@ -388,7 +388,7 @@ with sync_playwright() as p:
         cp.goto(BASE + "/", wait_until="networkidle")
         body_txt = cp.locator("body").inner_text()
         _ab = cp.get_by_test_id("announcement-bar").bounding_box()
-        check("Christmas is here" not in body_txt and "Trees from $67.90" not in body_txt and abs(cp.locator("header").first.bounding_box()["y"] - (_ab["y"] + _ab["height"])) <= 0.5,
+        check("Christmas is here" not in body_txt and "Trees from $43.90" not in body_txt and abs(cp.locator("header").first.bounding_box()["y"] - (_ab["y"] + _ab["height"])) <= 0.5,
               f"{vw}px old announcement wording gone; the header starts right under the new bar")
         cp.evaluate("document.querySelector('#offer').scrollIntoView()")
         offer = cp.locator("#offer")
@@ -423,27 +423,27 @@ with sync_playwright() as p:
 
         # Each accessory individually on the Standard tree, then removal.
         size("Standard 6 ft")
-        for h, total in [("christmas-ornament-set", "$84.80"), ("illuminated-star-tree-topper", "$82.80")]:
+        for h, total in [("christmas-ornament-set", "$60.80"), ("illuminated-star-tree-topper", "$58.80")]:
             acc(h)
             expect(price).to_contain_text(total)
             check(offer.locator(f"[data-accessory={h}] [data-control]").inner_text().strip() == "Added" and ACC[h][0] in cp.get_by_test_id("accessory-announcer").inner_text(), f"{vw}px {ACC[h][0]}: selected state and confirmation")
             summ = offer.get_by_test_id("offer-summary").inner_text()
             check("Standard 6 ft tree + 1 accessory" in summ and "sr-only" not in (offer.locator("#offer-price").get_attribute("class") or ""), f"{vw}px Standard + {ACC[h][0]} = {total}: compact total shown")
             acc(h)
-            expect(price).to_contain_text("$67.90")
-            check("accessory" not in offer.get_by_test_id("offer-summary").inner_text() and "sr-only" in (offer.locator("#offer-price").get_attribute("class") or ""), f"{vw}px removing {ACC[h][0]} returns to $67.90; total hidden again (same as the price)")
+            expect(price).to_contain_text("$43.90")
+            check("accessory" not in offer.get_by_test_id("offer-summary").inner_text() and "sr-only" in (offer.locator("#offer-price").get_attribute("class") or ""), f"{vw}px removing {ACC[h][0]} returns to $43.90; total hidden again (same as the price)")
 
         # All four; changing size keeps the selection.
         for h in ACC: acc(h)
-        expect(price).to_contain_text("$99.70")
-        check(True, f"{vw}px Standard + both accessories = $99.70")
+        expect(price).to_contain_text("$75.70")
+        check(True, f"{vw}px Standard + both accessories = $75.70")
         size("Large 7 ft")
-        expect(price).to_contain_text("$115.70")
-        check(all(boxes.nth(k).is_checked() for k in range(2)), f"{vw}px size change keeps both accessories (Large + both = $115.70)")
+        expect(price).to_contain_text("$79.70")
+        check(all(boxes.nth(k).is_checked() for k in range(2)), f"{vw}px size change keeps both accessories (Large + both = $79.70)")
         acc("illuminated-star-tree-topper")
-        expect(price).to_contain_text("$100.80")  # Large 7 ft $83.90 + ornaments
+        expect(price).to_contain_text("$64.80")  # Large 7 ft $47.90 + ornaments
         acc("illuminated-star-tree-topper")
-        expect(price).to_contain_text("$115.70")
+        expect(price).to_contain_text("$79.70")
         check(True, f"{vw}px removing and re-adding one accessory updates the total immediately")
         if vw in (390, 1440):
             sec.scroll_into_view_if_needed()
@@ -457,11 +457,11 @@ with sync_playwright() as p:
         lines = drawer.locator("li[data-line]")
         check(lines.count() == 3, f"{vw}px cart has 3 separate lines: tree + two accessories ({lines.count()})")
         tl = drawer.locator("li[data-line=tree]").inner_text()
-        check("Premium Christmas Tree" in tl and "Size: Large 7 ft" in tl and '53.1" × 53.1" × 84"' in tl and "$83.90" in tl, f"{vw}px tree line: Large 7 ft, dimensions, $83.90")
+        check("Premium Christmas Tree" in tl and "Size: Large 7 ft" in tl and '53.1" × 53.1" × 84"' in tl and "$47.90" in tl, f"{vw}px tree line: Large 7 ft, dimensions, $47.90")
         for h, (name, pr) in ACC.items():
             al = drawer.locator("li[data-line=accessory]", has_text=name)
             check(al.count() == 1 and pr in al.inner_text(), f"{vw}px accessory line: {name} {pr}")
-        check(drawer.get_by_text("$115.70").first.is_visible(), f"{vw}px drawer subtotal $115.70 (sum of lines)")
+        check(drawer.get_by_text("$79.70").first.is_visible(), f"{vw}px drawer subtotal $79.70 (sum of lines)")
         check("bundle" not in drawer.inner_text().lower(), f"{vw}px no bundle offer or price in the cart")
         check(all(not boxes.nth(k).is_checked() for k in range(2)), f"{vw}px accessory toggles reset after adding")
         cp.keyboard.press("Escape")
@@ -471,15 +471,15 @@ with sync_playwright() as p:
         # Duplicates are prevented: accessories already in the cart can't be selected again.
         size("Standard 6 ft")
         check(all(boxes.nth(k).is_disabled() for k in range(2)) and "In cart" in offer.locator("[data-accessory=christmas-ornament-set]").inner_text(), f"{vw}px accessories already in the cart show 'In your cart' and can't be added twice")
-        expect(price).to_contain_text("$67.90")
+        expect(price).to_contain_text("$43.90")
         offer.get_by_role("button", name="Add to cart").click()
         expect(drawer).to_be_visible()
         check(drawer.locator("li[data-line=tree]").count() == 2 and drawer.locator("li[data-line=accessory]").count() == 2 and drawer.locator("li[data-line=accessory]", has_text="Christmas Ornament Set").locator("text=$16.90").count() >= 1,
               f"{vw}px second tree size is its own line; each accessory still once")
-        check(drawer.get_by_text("$183.60").first.is_visible(), f"{vw}px drawer subtotal $183.60 (7 ft $83.90 + 6 ft $67.90 + two accessories $31.80)")
+        check(drawer.get_by_text("$123.60").first.is_visible(), f"{vw}px drawer subtotal $123.60 (7 ft $47.90 + 6 ft $43.90 + two accessories $31.80)")
         drawer.get_by_role("link", name="Review order and check out").click()
         cp.wait_for_url("**/cart")
-        check(cp.get_by_text("$183.60").first.is_visible(), f"{vw}px order review subtotal $183.60")
+        check(cp.get_by_text("$123.60").first.is_visible(), f"{vw}px order review subtotal $123.60")
         # Removing an accessory in the cart makes it selectable again.
         cp.locator("main").get_by_role("button", name="Remove Illuminated Christmas Tree Star Topper").click()
         check(cp.get_by_text("$168.70").first.is_visible(), f"{vw}px removing the star topper reduces the subtotal to $168.70")
@@ -567,11 +567,11 @@ with sync_playwright() as p:
         check(ty["glass"] and "blur" in (ty["blur"] or "") and 0.3 < alpha < 0.95 and ty["shadow"] != "none" and ty["sec"] == "rgb(250, 249, 245)", f"{vw}px translucent glass panel on #FAF9F5 ({ty['bg']})")
         # Purchasing still works.
         ip.locator("[data-accessory=illuminated-star-tree-topper]").click()
-        expect(ip.locator("#offer-price")).to_contain_text("$82.80")
+        expect(ip.locator("#offer-price")).to_contain_text("$58.80")
         ip.locator("#offer").get_by_role("button", name="Add to cart").click()
         dr = ip.get_by_role("dialog", name=re.compile("Your cart"))
         expect(dr).to_be_visible()
-        check(dr.locator("li[data-line]").count() == 2 and dr.get_by_text("$82.80").first.is_visible(), f"{vw}px purchase flow intact (tree + star topper, $82.80)")
+        check(dr.locator("li[data-line]").count() == 2 and dr.get_by_text("$58.80").first.is_visible(), f"{vw}px purchase flow intact (tree + star topper, $58.80)")
         ip.keyboard.press("Escape"); ip.wait_for_timeout(600)
         check(not ierr and not layout_ok(ip)["overflow"], f"{vw}px details panel: no overflow, no console errors")
         btns.nth(1).click(); ip.wait_for_timeout(500)
@@ -590,7 +590,7 @@ with sync_playwright() as p:
                ("purchase", gp.get_by_test_id("purchase")), ("add", offer.get_by_role("button", name="Add to cart"))]
         ys = [y(l) for _, l in seq]
         check(ys == sorted(ys), f"{vw}px purchase order: " + " → ".join(n for n, _ in seq))
-        check(offer.locator("#tree-price").inner_text().startswith("$67.90") and "Includes the tree with built-in LED lights, its stand and 40 decorative pine cones." in offer.locator("#tree-price").inner_text(), f"{vw}px one price under the sizes, with what it includes")
+        check(offer.locator("#tree-price").inner_text().startswith("$43.90") and "Includes the tree with built-in LED lights, its stand and 40 decorative pine cones." in offer.locator("#tree-price").inner_text(), f"{vw}px one price under the sizes, with what it includes")
         sizes_ = offer.locator("fieldset", has=gp.get_by_text("Choose Your Size", exact=True))
         check(sizes_.count() == 1 and sizes_.get_by_role("radio").count() == 2 and "$" not in sizes_.inner_text(), f"{vw}px 'Choose Your Size' cards, no prices inside them")
         check('47.2" × 47.2" × 72"' in sizes_.inner_text() and '53.1" × 53.1" × 84"' in sizes_.inner_text(), f"{vw}px dimensions shown as secondary text on both cards")
@@ -598,7 +598,7 @@ with sync_playwright() as p:
             && parseFloat(getComputedStyle(e).fontSize) >= 28 && e.getBoundingClientRect().width > 0).length""")
         check(big == 1, f"{vw}px the tree price appears prominently only once ({big})")
         sizes_.locator("label", has_text="Large 7 ft").click()
-        check(offer.locator("#tree-price").inner_text().startswith("$83.90") and "glass-pine" in (sizes_.locator("label", has_text="Large 7 ft").get_attribute("class") or ""), f"{vw}px choosing Large updates the price and highlights the card")
+        check(offer.locator("#tree-price").inner_text().startswith("$47.90") and "glass-pine" in (sizes_.locator("label", has_text="Large 7 ft").get_attribute("class") or ""), f"{vw}px choosing Large updates the price and highlights the card")
         sizes_.locator("label", has_text="Standard 6 ft").click()
         tot = offer.locator("#offer-price")
         hidden_ = lambda: "sr-only" in (tot.get_attribute("class") or "")
@@ -607,7 +607,7 @@ with sync_playwright() as p:
         expect(tot).to_contain_text("$135.80")
         check(not hidden_() and "× 2" in gp.get_by_test_id("offer-summary").inner_text(), f"{vw}px quantity 2: compact total $135.80 appears by Add to cart")
         offer.get_by_role("button", name="Decrease quantity").click()
-        expect(tot).to_contain_text("$67.90")
+        expect(tot).to_contain_text("$43.90")
         ab = offer.get_by_role("button", name="Add to cart").bounding_box(); qb = offer.get_by_role("group", name=re.compile("Quantity")).bounding_box()
         side = abs((ab["y"] + ab["height"] / 2) - (qb["y"] + qb["height"] / 2)) < 2 and ab["width"] > qb["width"]
         stacked = ab["y"] >= qb["y"] + qb["height"] and ab["width"] > qb["width"] * 1.8
@@ -646,7 +646,7 @@ with sync_playwright() as p:
         TOR_T2 = "Orders placed after 12 PM are estimated to arrive within 2 calendar days."
         cases = [("M2N 6X7", TOR, TOR_T1, TOR_T2),
                  ("m2n6x7", TOR, "Great news!", "Free standard delivery."),
-                 ("L3R2G6", "farther", "Great news! We deliver to your area.", "Estimated delivery: 1–3 calendar days after purchase."),
+                 ("L4K1A1", "farther", "Great news! We deliver to your area.", "Estimated delivery: 1–3 calendar days after purchase."),
                  ("V6B 1A1", "unlisted", "We can't confirm delivery to V6B 1A1 online yet. Please contact us and we'll check your area for you.", ""),
                  ("M2N 6X", "invalid", "valid Canadian postal code", ""),
                  ("D1A 1A1", "invalid", "", "")]
@@ -661,12 +661,12 @@ with sync_playwright() as p:
         inp.fill("m2n6x7"); btn.click()
         expect(res.locator(f"[data-state={TOR}]")).to_have_count(1)
         check(inp.input_value() == "M2N 6X7" and "confirmed at checkout" in res.inner_text().lower(), f"{vw}px code normalized to 'M2N 6X7'; confirmed at checkout")
-        inp.fill("L3R 2G6"); btn.click()
+        inp.fill("L4K 1A1"); btn.click()
         expect(res.locator("[data-state=farther]")).to_have_count(1)
         check(res.locator("[data-state]").get_attribute("data-state") == "farther", f"{vw}px editing a validated code and checking again updates the result")
         gp.reload(wait_until="networkidle")
         est = gp.get_by_test_id("delivery-estimator")
-        check(est.get_by_role("textbox", name="Postal code").input_value() == "L3R 2G6" and gp.get_by_test_id("delivery-result").locator("[data-state=farther]").count() == 1,
+        check(est.get_by_role("textbox", name="Postal code").input_value() == "L4K 1A1" and gp.get_by_test_id("delivery-result").locator("[data-state=farther]").count() == 1,
               f"{vw}px checked postal code is remembered for the session")
         est.scroll_into_view_if_needed(); gp.wait_for_timeout(500)  # let the scroll-driven rise-in settle
         ib = est.get_by_role("textbox", name="Postal code").bounding_box(); bb_ = est.get_by_role("button", name="Check Delivery").bounding_box()
@@ -676,7 +676,7 @@ with sync_playwright() as p:
         check(ib["height"] >= 44 and bb_["height"] >= 44 and (stacked if vw < 600 else (stacked or inline)), f"{vw}px estimator layout: {'stacked, full-width input' if stacked else 'one line' if inline else 'cramped'} ({ib['width']:.0f}px input)")
         # Cart still works with the new layout.
         gp.locator("[data-accessory=illuminated-star-tree-topper]").click()
-        expect(offer.locator("#offer-price")).to_contain_text("$82.80")
+        expect(offer.locator("#offer-price")).to_contain_text("$58.80")
         offer.get_by_role("button", name="Add to cart").click()
         dr = gp.get_by_role("dialog", name=re.compile("Your cart"))
         expect(dr).to_be_visible()
@@ -713,7 +713,7 @@ with sync_playwright() as p:
         fp.mouse.click(bb["x"] + bb["width"] * 0.4, bb["y"] + bb["height"] / 2); fp.wait_for_timeout(400)
         added = card.locator("[data-control]").inner_text().strip()
         tot = fp.locator("#offer-price").inner_text()
-        check(added == "Added" and "$82.80" in tot, f"{vw}px a real click on a floating card selects it (Added, total $82.80)")
+        check(added == "Added" and "$58.80" in tot, f"{vw}px a real click on a floating card selects it (Added, total $58.80)")
         fp.mouse.click(bb["x"] + bb["width"] * 0.4, bb["y"] + bb["height"] / 2); fp.wait_for_timeout(400)
         check(card.locator("[data-control]").inner_text().strip() == "Add", f"{vw}px clicking again removes the accessory")
         check(not ferr and not fp.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{vw}px floating cards: no overflow, no console errors")
@@ -736,14 +736,14 @@ with sync_playwright() as p:
         src = fr.get_attribute("src") or ""
         check(mp.get_attribute("data-map") == "google" and fr.count() == 1 and src.startswith("https://www.google.com/maps")
               and ("output=embed" in src or "/maps/embed/v1/place" in src), f"{vw}px Google Maps embed in the map frame ({src[:60]})")
-        check("139%20Main%20St%20Unionville%2C%20Markham%2C%20ON%2C%20Canada" in src and fr.get_attribute("loading") == "lazy"
+        check("1010%20Central%20Pkwy%20W" in src and fr.get_attribute("loading") == "lazy"
               and "Google Map showing EverMerry" in (fr.get_attribute("title") or ""), f"{vw}px map shows the address, loads lazily, has a title")
         fb = fr.bounding_box(); mb = mp.bounding_box()
         check(abs(fb["width"] - mb["width"]) <= 2.5 and abs(fb["height"] - mb["height"]) <= 2.5 and mb["height"] >= 200, f"{vw}px map fills its rounded frame ({mb['width']:.0f}×{mb['height']:.0f})")
         dirs = lp_.get_by_test_id("location-directions")
-        check(dirs.get_attribute("href") == "https://www.google.com/maps/dir/?api=1&destination=139%20Main%20St%20Unionville%2C%20Markham%2C%20ON%2C%20Canada" and dirs.get_attribute("target") == "_blank",
-              f"{vw}px Get Directions opens Google Maps directions in a new tab")
-        check("Markham, Ontario, Canada" in txt and "L3R 2G6" in txt and "M3R" not in lp_.locator("body").inner_text(), f"{vw}px address shown as confirmed (L3R 2G6)")
+        check(dirs.get_attribute("href") == "https://www.google.com/maps/dir/?api=1&destination=Apple+Self+Storage%2C+1010+Central+Pkwy+W%2C+Mississauga%2C+ON+L5C+0A6%2C+Canada" and dirs.get_attribute("target") == "_blank",
+              f"{vw}px View on Google Maps opens directions in a new tab")
+        check("Mississauga, Ontario, Canada" in txt and "L5C 0A6" in txt and "not a store" in txt, f"{vw}px storage address shown with its note")
         html_ = lp_.content().lower()
         check(not any(t in html_ for t in ("leaflet", "openstreetmap", "tile.openstreetmap", "map-fallback")), f"{vw}px no Leaflet, OpenStreetMap or old fallback left in the page")
         check(not lerr and not lp_.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{vw}px location section: no overflow, no console errors")
@@ -752,8 +752,8 @@ with sync_playwright() as p:
     sp.goto(BASE + "/", wait_until="networkidle")
     sd = json.loads(sp.locator("[data-testid=structured-data]").inner_text())
     prod = next(x for x in sd if x["@type"] == "Product")
-    check(sorted(o["price"] for o in prod["offers"]) == ["67.90", "83.90"] and all(o["priceCurrency"] == "CAD" for o in prod["offers"]) and "aggregateRating" not in prod and "review" not in prod,
-          "structured data: Product offers $67.90 / $83.90 CAD, no rating or review markup")
+    check(sorted(o["price"] for o in prod["offers"]) == ["43.90", "47.90"] and all(o["priceCurrency"] == "CAD" for o in prod["offers"]) and "aggregateRating" not in prod and "review" not in prod,
+          "structured data: Product offers $43.90 / $47.90 CAD, no rating or review markup")
     check(sp.locator("link[rel=canonical]").count() == 1 and sp.locator("meta[property='og:image']").count() == 1 and "across Canada" not in (sp.locator("meta[name=description]").get_attribute("content") or ""),
           "canonical, Open Graph image, description without unconfirmed coverage")
     rb = p.request.new_context().get(BASE + "/robots.txt").text(); sm = p.request.new_context().get(BASE + "/sitemap.xml").text()
@@ -769,7 +769,7 @@ with sync_playwright() as p:
         check("Have a question about your Christmas tree, an order or delivery?" in body, f"{vw}px contact introduction")
         tel = kp.locator("main a[href^='tel:']")
         check(tel.count() == 1 and tel.get_attribute("href") == "tel:+14377799662" and tel.inner_text() == "+1 (437) 779-9662", f"{vw}px clickable telephone link")
-        check("139 Main Street, Unionville, Markham, Ontario, L3R 2G6, Canada" in body and "Monday–Friday, 9:00 AM–5:00 PM Eastern Time" in body and "EverMerry" in body, f"{vw}px address, hours and business name")
+        check("1010 Central Pkwy W, Mississauga, ON L5C 0A6, Canada" in body and "Monday–Friday, 9:00 AM–5:00 PM Eastern Time" in body and "EverMerry" in body, f"{vw}px address, hours and business name")
         check("For questions about an order, please include your order number so we can assist you more efficiently." in body, f"{vw}px order support note")
         check(kp.locator("main a[href^='mailto:']").count() == 0 and "@" not in body and "email" not in body.lower(), f"{vw}px no email address, field or placeholder")
         check(not kerr and not layout_ok(kp)["overflow"], f"{vw}px contact page: no overflow, no console errors")
@@ -784,7 +784,7 @@ with sync_playwright() as p:
     lp.goto(BASE + "/policies/privacy", wait_until="networkidle")
     check("telephone at +1 (437) 779-9662" in lp.locator("main").inner_text(), "privacy requests by telephone")
     _legal = lp.locator("main").inner_text()
-    check("EverMerry, 139 Main Street" in _legal and not re.search(r"\b(Inc|Ltd|Limited|Corp|Corporation|LLC)\b\.?", _legal) and "To be confirmed: legal business name" not in _legal,
+    check("EverMerry, storage location: Apple Self Storage" in _legal and not re.search(r"\b(Inc|Ltd|Limited|Corp|Corporation|LLC)\b\.?", _legal) and "To be confirmed: legal business name" not in _legal,
           "no invented legal business name: identified by the operating name until the legal name is confirmed")
     lp.context.close()
 
@@ -808,7 +808,7 @@ with sync_playwright() as p:
     check(drawer.get_by_text("$135.80").first.is_visible(), "drawer shows 2 trees (6 ft), $135.80")
     page.keyboard.press("Escape")
     expect(drawer).to_be_hidden()
-    check(page.get_by_role("button", name=re.compile(r"Open cart, 2 items")).is_visible(), "header cart count shows 2")
+    check(page.get_by_role("button", name=re.compile(r"Cart\s*2\s*items, open cart")).is_visible(), "header cart count shows 2")
 
     # 8. Sticky purchase bar on mobile.
     page.evaluate("window.scrollTo(0, document.querySelector('#arrival').offsetTop)")
@@ -821,7 +821,7 @@ with sync_playwright() as p:
     check(not errors, f"no console errors during the flow {errors[:2]}")
 
     # 9. Cart page: update, accessory line, checkout (unconfigured), remove.
-    page.get_by_role("button", name=re.compile("Open cart")).click()
+    page.get_by_role("button", name=re.compile("open cart")).click()
     page.get_by_role("link", name="Review order and check out").click()
     page.wait_for_url("**/cart")
     check(page.get_by_text("$135.80").first.is_visible(), "cart page subtotal $135.80")

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
-import { business, phoneHref, whatsapp, whatsappUrl } from "@/config/site";
+import { business, phoneHref, storageLocation, whatsapp, whatsappUrl } from "@/config/site";
 import { WhatsAppIcon } from "@/components/support/whatsapp-icon";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
 import { fact } from "@/components/ui/missing";
 
-const description = "How to reach EverMerry by telephone, with our address and support hours.";
+const description = "How to reach EverMerry by telephone, with our storage location and support hours.";
 export const metadata: Metadata = { title: "Contact", description, ...pageSeo("/contact", "Contact", description) };
 
 /**
@@ -16,7 +16,20 @@ export const metadata: Metadata = { title: "Contact", description, ...pageSeo("/
 export default function ContactPage() {
   const rows: [string, React.ReactNode, string][] = [
     ["Business", business.operatingName, "business"],
-    ["Address", fact(business.address, "business address"), "address"],
+    [
+      storageLocation.label,
+      <>
+        {business.address}
+        <span className="mt-1 block text-sm text-muted">{storageLocation.note}</span>
+        <span className="mt-1 block text-sm text-muted">
+          {storageLocation.phoneLabel}: {storageLocation.phone}.{" "}
+          <a href={storageLocation.mapsUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+            View on Google Maps
+          </a>
+        </span>
+      </>,
+      "address",
+    ],
     [
       "Telephone",
       business.phone ? (

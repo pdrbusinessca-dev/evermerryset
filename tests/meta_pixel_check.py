@@ -47,8 +47,8 @@ with sync_playwright() as pw:
         ok(len(vc) == 1, f"{tag} one ViewContent when the product is viewed ({len(vc)})")
         if vc:
             d = vc[0][2]
-            ok(d.get("currency") == "CAD" and d.get("value") == 67.9 and d.get("content_type") == "product" and d.get("content_name") == "Premium Christmas Tree, 6 ft"
-               and d.get("content_ids") == ["local:premium-christmas-tree:6ft"] and d.get("contents") == [{"id": "local:premium-christmas-tree:6ft", "quantity": 1, "item_price": 67.9}]
+            ok(d.get("currency") == "CAD" and d.get("value") == 43.9 and d.get("content_type") == "product" and d.get("content_name") == "Premium Christmas Tree, 6 ft"
+               and d.get("content_ids") == ["local:premium-christmas-tree:6ft"] and d.get("contents") == [{"id": "local:premium-christmas-tree:6ft", "quantity": 1, "item_price": 43.9}]
                and isinstance(vc[0][3].get("eventID"), str), f"{tag} ViewContent data {d}")
         p.evaluate("window.scrollTo(0,0)"); p.wait_for_timeout(300); p.locator("#offer-title").scroll_into_view_if_needed(); p.wait_for_timeout(500)
         ok(len(tracks(p, "ViewContent")) == 1, f"{tag} scrolling back does not repeat ViewContent")
@@ -62,8 +62,8 @@ with sync_playwright() as pw:
         ok(len(atc) == 1 and len(cart) == 2, f"{tag} one AddToCart, after the cart stored the lines ({len(atc)}, {cart})")
         if atc:
             d = atc[0][2]
-            ok(d.get("value") == 182.7 and d.get("num_items") == 3 and d.get("currency") == "CAD"
-               and d.get("contents") == [{"id": "local:premium-christmas-tree:7ft", "quantity": 2, "item_price": 83.9}, {"id": "local:illuminated-star-tree-topper:default", "quantity": 1, "item_price": 14.9}]
+            ok(d.get("value") == 110.7 and d.get("num_items") == 3 and d.get("currency") == "CAD"
+               and d.get("contents") == [{"id": "local:premium-christmas-tree:7ft", "quantity": 2, "item_price": 47.9}, {"id": "local:illuminated-star-tree-topper:default", "quantity": 1, "item_price": 14.9}]
                and d.get("content_name") == "Premium Christmas Tree, 7 ft + Illuminated Christmas Tree Star Topper"
                and d.get("product_ids") == ["local:premium-christmas-tree", "local:illuminated-star-tree-topper"], f"{tag} AddToCart data {d}")
         ids = [c[3]["eventID"] for c in tracks(p)]

@@ -60,7 +60,7 @@
 - [ ] Product descriptions
 - [ ] Variants and stock levels
 - [ ] Processing time
-- [ ] Shipping origin
+- [x] Shipping origin: Mississauga storage location (docs/OPERATIONS.md)
 - [ ] Delivery areas
 - [ ] Shipping fees
 - [ ] Carriers
@@ -117,7 +117,7 @@
 
 ## Added Dec 2026 (contact, delivery check, reviews, Shop Pay)
 
-- [x] **Business postal code** confirmed by the owner as L3R 2G6 (10 Dec 2026).
+- [x] **Published address** is the storage location (owner, 14 Dec 2026), see docs/OPERATIONS.md
 - [ ] Legal business name (still shown as "to be confirmed" in the policies and order disclosures)
 - [ ] No email address is published. Ontario's consumer rules for internet agreements ask for a telephone number and, if available, an email address: confirm with legal that telephone-only contact is acceptable
 - [ ] Confirm delivery coverage outside Toronto. `src/config/delivery-zones.ts` holds a PROPOSED list (York, Peel, Durham, Halton); valid codes elsewhere are asked to contact you. Review the Toronto FSA list too

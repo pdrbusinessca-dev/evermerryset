@@ -19,20 +19,31 @@ export function torontoHour(now: Date = new Date()): number {
 /** True before the same-day cutoff (12:00 PM Toronto time); false at or after it. */
 export const beforeSameDayCutoff = (now: Date = new Date()) => torontoHour(now) < sd.cutoffHour;
 
-/** Short figure for estimate cards: "Same day" / "1–3 calendar days". */
+const std = deliveryServices.standard;
+/** "1–3 business days" */
+export const standardWindow = `${std.minDays}–${std.maxDays} business days`;
+/** The one same-day promise, always with its conditions. */
+export const sameDayPromise = `Express Same-Day Delivery: order before ${sd.cutoffLabel} (Toronto time) for delivery by ${sd.deliverByLabel} the same day. Eligible ${sd.region} addresses only, subject to operational availability`;
+/**
+ * What applies at or after the cutoff (owner, 14 Dec 2026 01:37): Standard Delivery, the only other service Shopify offers.
+ * No separate calendar-day promise is made.
+ */
+export const afterCutoff = () => `Orders placed at or after ${sd.cutoffLabel} (Toronto time) go by Standard Delivery: ${standardWindow}`;
+
+/** Short figure for estimate cards. */
 export function estimateFigure(d: DeliveryRegion): string {
-  return d.sameDay ? "Same-day delivery available" : `${d.minDays}–${d.maxDays} calendar days`;
+  return d.sameDay ? "Express Same-Day available" : standardWindow;
 }
 /** The line under the figure. */
 export function estimateDetail(d: DeliveryRegion): string {
   return d.sameDay
-    ? `Order before ${sd.cutoffLabel} (Toronto time) and your tree may arrive the same day, ${sd.conditions}. Orders placed after ${sd.cutoffLabel} are estimated to arrive within ${d.withinDays} calendar days.`
-    : "Fast delivery to your area, estimated after purchase. Same-day delivery is not offered here.";
+    ? `${sameDayPromise}. ${afterCutoff()}.`
+    : "Standard Delivery. Same-day delivery is not offered here.";
 }
 /** One sentence per region, for FAQs, policies and summaries. */
 export function estimateSentence(d: DeliveryRegion): string {
   return d.sameDay
-    ? `${d.label}: same-day delivery may be available for eligible orders placed before ${sd.cutoffLabel} (Toronto time), ${sd.conditions}; orders placed after ${sd.cutoffLabel} are estimated to arrive within ${d.withinDays} calendar days`
-    : `${d.label}: estimated delivery ${d.minDays}–${d.maxDays} calendar days after purchase`;
+    ? `${d.label}: Standard Delivery in ${standardWindow}. ${sameDayPromise}. ${afterCutoff()}`
+    : `${d.label}: Standard Delivery in ${standardWindow}`;
 }
 export const allEstimates = () => site.delivery.map(estimateSentence).join(". ") + ".";

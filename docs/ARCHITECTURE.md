@@ -106,7 +106,7 @@ LAUNCH_CHECKLIST.md
 
 ## Phase 7: official pricing (two sizes) and hero legibility
 - **Catalog** (`src/lib/commerce/catalog.ts`): two products, each with a `Size` option. Prices:
-  - Premium Christmas Tree: 6 ft $67.90, 7 ft $83.90
+  - Premium Christmas Tree: 6 ft $43.90, 7 ft $47.90 (before taxes; previously $67.90 / $83.90 until 14 Dec 2026)
   - Complete Christmas Bundle: 6 ft $97.90, 7 ft $127.60
   - Dimensions are per size (47.2" × 47.2" × 72" and 53.1" × 53.1" × 84"). Variants carry size-specific `specs`; supplier-image figures are attached to the 6 ft tree only.
 - **Offer:** one shared size choice drives both configuration cards, the price, the bundle difference, the specs and the sticky bar. The cart's bundle upgrade keeps the size.
@@ -171,7 +171,7 @@ Accessibility baseline in place: skip link, `lang="en-CA"`, visible `:focus-visi
 
 Supersedes the bundle notes above.
 
-- **One product:** Premium Christmas Tree (artificial tree and stand only), Standard 6 ft $67.90 and Large 7 ft $83.90. The Complete Christmas Bundle, its prices, cards, upsell and cart upgrade were removed (`swapVariant`, `BundleUpgrade`, `SELECT_CONFIG` deleted).
+- **One product:** Premium Christmas Tree (artificial tree and stand only), Standard 6 ft $43.90 and Large 7 ft $47.90 (before taxes). The Complete Christmas Bundle, its prices, cards, upsell and cart upgrade were removed (`swapVariant`, `BundleUpgrade`, `SELECT_CONFIG` deleted).
 - **Accessories** (`kind: "accessory"`, `src/lib/commerce/catalog.ts`): Decorative Pine Cones $8.90, Multicolor Christmas Lights $12.90, Christmas Ornament Set $16.90. Owner-supplied names, descriptions and prices; no supplier record, so each carries `pendingConfirmation` and shows "Awaiting confirmation". Line icons (`accessory-icon.tsx`) stand in for photos.
 - **Offer:** "Make Your Christmas Tree Complete" sits below the size choice (`#accessories`). Independent checkboxes, none preselected; the selection survives size changes. A selection list and the live total (`#offer-price` = tree × quantity + selected accessories) sit above Add to cart. Adding creates one cart line for the tree and one per accessory, then clears the toggles.
 - **Cart:** tree line shows "Size: Standard 6 ft" and the dimensions (variant spec, or the `evermerry.dimensions` variant metafield in Shopify). Accessory lines show "Optional accessory".

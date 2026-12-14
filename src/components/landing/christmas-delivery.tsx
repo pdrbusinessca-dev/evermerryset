@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { deliveryServices as svc, site } from "@/config/site";
+import { afterCutoff, sameDayPromise, standardWindow } from "@/lib/delivery";
 import { productImages } from "@/config/product-images";
 import { ButtonLink } from "@/components/ui/button";
 import { DeliveryVanArt } from "@/components/ui/delivery-van";
@@ -65,25 +66,23 @@ export function ChristmasDelivery() {
               Your Christmas Tree, Delivered Faster.
             </h2>
             <p className="mt-4 max-w-[46ch] text-[1.0625rem] leading-relaxed text-ink">
-              Still looking for your Christmas tree? EverMerry makes it easy. Enjoy same-day delivery in eligible Toronto areas when you order before{" "}
-              {sd.cutoffLabel}, with fast delivery to surrounding areas.
+              Still looking for your Christmas tree? EverMerry makes it easy. FREE Standard Delivery across Toronto in {standardWindow}, with Express Same-Day for eligible Toronto orders placed before {sd.cutoffLabel}.
             </p>
             <p className="mt-4 flex items-start gap-2.5 font-medium text-pine">
               <span aria-hidden className="mt-[0.55rem] size-1.5 shrink-0 rotate-45 bg-candle" />
-              Free standard delivery across Toronto.
+              FREE Standard Delivery across Toronto.
             </p>
 
             <ul className="mt-7 grid gap-5" aria-label="Delivery benefits" data-testid="delivery-benefits">
               <Benefit glyph={<Gift />} title="Free standard delivery">
-                Free delivery across Toronto.
+                Free delivery across Toronto in {standardWindow}.
               </Benefit>
-              <Benefit glyph={<Clock />} title="Same-Day Delivery Available">
-                Order before {sd.cutoffLabel} and your Christmas tree may arrive the same day, {sd.conditions}.
-                {toronto.sameDay && <> Orders placed after {sd.cutoffLabel} are estimated to arrive within {toronto.withinDays} calendar days.</>}
+              <Benefit glyph={<Clock />} title="Express Same-Day Delivery">
+                {sameDayPromise}. {toronto.sameDay && <>{afterCutoff()}.</>}
               </Benefit>
               {outside && !outside.sameDay && (
                 <Benefit glyph={<Pin />} title="Fast Delivery to Your Area">
-                  Outside Toronto, enjoy convenient delivery within {outside.minDays}–{outside.maxDays} calendar days after purchase.
+                  Outside Toronto, Standard Delivery takes {standardWindow}.
                 </Benefit>
               )}
             </ul>
@@ -144,11 +143,11 @@ export function ChristmasDelivery() {
               Need it today?
             </h3>
             <p className="mt-2 max-w-[58ch] leading-relaxed text-snow/90">
-              Same-day delivery may be available in {sd.region} when you order before {sd.cutoffLabel} (Toronto time).
+              Express Same-Day: order before {sd.cutoffLabel} (Toronto time) for delivery by {sd.deliverByLabel} the same day.
             </p>
             <p className="mt-2 text-[0.9375rem] text-snow/80">
-              Subject to address eligibility and operational availability.
-              {toronto.sameDay && <> Orders placed after {sd.cutoffLabel} are estimated to arrive within {toronto.withinDays} calendar days.</>}
+              Eligible {sd.region} addresses only, subject to operational availability.
+              {toronto.sameDay && <> {afterCutoff()}.</>}
             </p>
           </div>
           <PostalCodeCta className="inline-flex min-h-12 items-center justify-center rounded-full bg-snow px-7 font-semibold text-pine shadow-[0_8px_20px_-10px_rgb(0_0_0/0.5)] transition-[background-color,transform] duration-200 hover:bg-white active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-candle">

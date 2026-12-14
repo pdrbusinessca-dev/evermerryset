@@ -13,8 +13,8 @@ with sync_playwright() as pw:
         order=p.evaluate("[...document.querySelectorAll('main > section')].map(s=>s.id||s.getAttribute('data-testid')||s.getAttribute('aria-labelledby')).slice(0,4)")
         ok(order[1]=="trust-bar" and order[2]=="offer" and order[3]=="christmas-delivery", f"{vw}px campaign sits right after the purchase section {order}")
         t=sec.inner_text()
-        ok("Your Christmas Tree, Delivered Faster." in t and "Still looking for your Christmas tree? EverMerry makes it easy. Enjoy same-day delivery in eligible Toronto areas when you order before 12 PM, with fast delivery to surrounding areas." in t and "Free delivery across Toronto." in t and "Same-Day Delivery Available" in t and "Fast Delivery to Your Area" in t and "within 1–3 calendar days after purchase." in t, f"{vw}px headline, supporting copy and the three delivery benefits")
-        ok("before 12 PM (Toronto time)" in t and "Subject to address eligibility and operational availability." in t and "within 2 calendar days" in t and "guaranteed same-day" not in t.lower(), f"{vw}px same-day stated with its cutoff and conditions")
+        ok("Your Christmas Tree, Delivered Faster." in t and "FREE Standard Delivery across Toronto in 1–3 business days, with Express Same-Day for eligible Toronto orders placed before 12:00 PM." in t and "Free delivery across Toronto in 1–3 business days." in t and "Express Same-Day Delivery" in t and "Fast Delivery to Your Area" in t and "Outside Toronto, Standard Delivery takes 1–3 business days." in t and "calendar days" not in t and "2–4" not in t and "2–6" not in t and "$12" not in t, f"{vw}px headline, supporting copy and the three delivery benefits")
+        ok("order before 12:00 PM (Toronto time) for delivery by 8:00 PM the same day" in t and "Eligible Toronto addresses only, subject to operational availability." in t and "Orders placed at or after 12:00 PM (Toronto time) go by Standard Delivery: 1–3 business days." in t and "within 2 calendar days" not in t and "guaranteed same-day" not in t.lower(), f"{vw}px same-day stated with its cutoff and conditions")
         fig=p.locator("#christmas-delivery figure")
         ok(fig.is_visible()==(vw>=768), f"{vw}px photo {'shown' if vw>=768 else 'hidden to keep the section short'}")
         h=sec.bounding_box()["height"]
@@ -32,11 +32,13 @@ with sync_playwright() as pw:
         ok(foc=="delivery-check-input" and 0<=inview["y"]<vh, f"{vw}px 'Check your postal code' opens the checker and focuses the field")
         p.keyboard.type("M5V 2T6"); p.keyboard.press("Enter"); p.wait_for_timeout(300)
         r=p.get_by_test_id("delivery-result").inner_text()
-        ok("Free standard delivery." in r and ("Same-day delivery may be available for your area" in r or "within 2 calendar days" in r) and "12 PM" in r and "address eligibility and operational availability" in r, f"{vw}px Toronto code: free standard delivery and same-day terms")
+        # No Toronto postal code is confirmed for same-day yet: Standard Delivery only, and no same-day promise.
+        ok("Free standard delivery." in r and "Standard Delivery: estimated 1–3 business days." in r and "Same-day eligibility for your address isn't confirmed online yet." in r and "8:00 PM" not in r and "calendar days" not in r, f"{vw}px Toronto code: free standard delivery and same-day terms")
         # outside Toronto: no free, no express
-        p.fill("#delivery-check-input","L3R 2G6"); p.locator("#delivery-check button[type=submit]").click(); p.wait_for_timeout(300)
+        p.fill("#delivery-check-input","L4K 1A1"); p.locator("#delivery-check button[type=submit]").click(); p.wait_for_timeout(300)
         r2=p.get_by_test_id("delivery-result").inner_text()
-        ok("Free" not in r2 and "same-day" not in r2.lower() and "Estimated delivery: 1–3 calendar days after purchase." in r2 and "costs are confirmed at checkout" in r2, f"{vw}px outside Toronto: 1–3 days, no free or same-day claim")
+        # Outside-Toronto zones are not confirmed: no estimate, no free or same-day claim, contact us.
+        ok("Free" not in r2 and "same-day" not in r2.lower() and "1–3" not in r2 and "We can't confirm delivery to L4K 1A1 online yet." in r2 and "contact us" in r2, f"{vw}px outside Toronto: 1–3 days, no free or same-day claim")
         p.fill("#delivery-check-input","T2P 1J9"); p.locator("#delivery-check button[type=submit]").click(); p.wait_for_timeout(300)
         ok("contact us" in p.get_by_test_id("delivery-result").inner_text(), f"{vw}px unlisted area: asked to contact us")
         # primary/secondary CTAs
@@ -44,8 +46,8 @@ with sync_playwright() as pw:
         p.get_by_test_id("campaign-primary").click(); p.wait_for_timeout(900)
         ok(p.url.endswith("#offer"), f"{vw}px 'Bring Christmas home' goes to the tree")
         p.goto(B,wait_until="networkidle"); p.get_by_test_id("campaign-secondary").click(); p.wait_for_url("**/delivery"); p.get_by_role("heading", level=1, name="Delivery").wait_for(); p.get_by_test_id("express-note").wait_for()
-        dt=p.locator("main").inner_text(); dt_ok = "Same-day delivery in Toronto" in dt and "may arrive the same day" in dt
-        ok(dt_ok and "Free standard delivery" in dt and "subject to address eligibility and operational availability" in dt, f"{vw}px 'Check delivery options' opens the delivery page with the same terms")
+        dt=p.locator("main").inner_text(); dt_ok = "Express Same-Day Delivery in Toronto" in dt and "for delivery by 8:00 PM the same day" in dt and "Eligible Toronto addresses only, subject to operational availability." in dt
+        ok(dt_ok and "FREE Standard Delivery across Toronto in 1–3 business days." in dt and "Standard Delivery is free (CAD $0)." in dt and "calendar days" not in dt and "$12" not in dt, f"{vw}px 'Check delivery options' opens the delivery page with the same terms")
         # delivery page CTA-less checker anchor works there too
         ok(p.locator("[data-testid=delivery-estimator]:visible").count()==1, f"{vw}px delivery page has the postal code checker")
         ctx.close()

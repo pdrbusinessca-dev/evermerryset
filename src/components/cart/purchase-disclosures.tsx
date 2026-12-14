@@ -20,7 +20,7 @@ export function PurchaseDisclosures() {
         <p>
           {business.legalName ? `${business.legalName}, operating as ${business.operatingName}` : business.operatingName}
         </p>
-        <p>{fact(business.address, "business address")}</p>
+        <p>Storage location (not a pickup or returns address): {fact(business.address, "business address")}</p>
         <p>
           Telephone: {fact(business.phone, "telephone")}
         </p>

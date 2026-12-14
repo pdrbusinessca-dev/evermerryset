@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { business } from "@/config/site";
 
 /*
  * Four reassurances directly under the hero. Claims confirmed by the owner on
@@ -44,7 +45,7 @@ function Item({ icon, title, children }: { icon: ReactNode; title: string; child
   return (
     <li className="flex flex-col items-center px-3 text-center sm:px-5" data-testid="trust-item">
       {icon}
-      <h3 className="mt-3.5 text-[1rem] font-semibold tracking-[-0.01em] text-pine sm:text-[1.0625rem]">{title}</h3>
+      <h2 className="mt-3.5 text-[1rem] font-semibold tracking-[-0.01em] text-pine sm:text-[1.0625rem]">{title}</h2>
       <p className="mt-1.5 max-w-[24ch] text-[0.875rem] leading-snug text-muted sm:text-[0.9375rem]">{children}</p>
     </li>
   );
@@ -60,11 +61,12 @@ export function TrustBar({ shopPay }: { shopPay: boolean }) {
         <Item icon={<Shield />} title="Secure Payments">
           {shopPay ? "Safe and secure checkout with Shop Pay." : "Safe and secure checkout, powered by Shopify."}
         </Item>
-        <Item icon={<Calendar />} title="3 Years of Experience">
-          Bringing quality products and service to our customers.
+        {/* Verifiable facts only (owner, 14 Dec 2026): no unverified experience or customer-satisfaction claims. */}
+        <Item icon={<Calendar />} title="Support You Can Reach">
+          By phone and WhatsApp, {business.supportHours}.
         </Item>
-        <Item icon={<Star />} title="Happy Customers">
-          Trusted by customers who love what we do.
+        <Item icon={<Star />} title="Clear CAD Prices">
+          Shipping and taxes are shown at checkout before you pay.
         </Item>
       </ul>
     </section>

@@ -1,17 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { business, deliveryServices, policy, site } from "@/config/site";
-import { estimateSentence, toronto } from "@/lib/delivery";
+import { business, policy, site } from "@/config/site";
+import { estimateSentence, toronto, afterCutoff, sameDayPromise } from "@/lib/delivery";
 import { fact } from "@/components/ui/missing";
 import { H2 } from "./policy-layout";
 
 /*
- * DRAFT POLICY TEXT — for business-owner and legal review.
- * Framework references: Ontario Consumer Protection Act, 2002 (internet
- * agreements, ss. 37–40) — the Consumer Protection Act, 2023 has been passed
- * but was not in force when drafted; confirm which Act applies at launch.
- * PIPEDA for privacy; CASL for marketing email; Competition Act for pricing
- * and advertising representations.
+ * Customer-facing policies (owner decisions, 14 Dec 2026). Framework: Ontario Consumer Protection Act, 2002
+ * (internet agreements, ss. 37–40), PIPEDA, CASL, Competition Act. Values live in `policy` (src/config/site.ts).
  */
 
 const A = ({ href, children }: { href: string; children: ReactNode }) => (
@@ -23,7 +19,7 @@ const A = ({ href, children }: { href: string; children: ReactNode }) => (
 // The legal name is shown once confirmed; until then the business is identified by its operating name (never an invented name).
 const supplier = (
   <>
-    {business.legalName ? `${business.legalName}, operating as ${business.operatingName}` : business.operatingName}, {fact(business.address, "business address")}
+    {business.legalName ? `${business.legalName}, operating as ${business.operatingName}` : business.operatingName}, storage location: {fact(business.address, "business address")} (not a store, pickup point or returns address)
   </>
 );
 const contact = (
@@ -48,7 +44,7 @@ export const policies: Record<string, PolicyPage> = {
     body: (
       <>
         <H2>Estimated delivery</H2>
-        <p>{estimates}. These are estimates measured in calendar days and are not guaranteed delivery dates.</p>
+        <p>{estimates}. Delivery times are estimates, not guaranteed dates.</p>
         {policy.processingTime && (
           <p>Processing time is how long we take to prepare your order before it is dispatched: {policy.processingTime}.</p>
         )}
@@ -61,11 +57,9 @@ export const policies: Record<string, PolicyPage> = {
         </p>
         <H2>Shipping fees</H2>
         <p>{fact(policy.shippingFees, "shipping fees")}. The exact shipping charge for your order is shown at checkout before you pay.</p>
-        <H2>Same-day delivery</H2>
+        <H2>Express Same-Day Delivery</H2>
         <p>
-          Same-day delivery may be available to eligible {deliveryServices.sameDay.region} addresses for orders placed before {deliveryServices.sameDay.cutoffLabel} (Toronto
-          time), {deliveryServices.sameDay.conditions}. Orders placed after {deliveryServices.sameDay.cutoffLabel} are estimated to arrive within{" "}
-          {toronto?.sameDay ? toronto.withinDays : 2} calendar days. Same-day delivery is not offered outside {deliveryServices.sameDay.region}.
+          {sameDayPromise}. {toronto?.sameDay && <>{afterCutoff()}.</>}
         </p>
         {(policy.carriers || policy.tracking) && (
           <>
@@ -99,29 +93,33 @@ export const policies: Record<string, PolicyPage> = {
     description: "How to request a return or refund, and what applies to damaged, incorrect or missing items.",
     body: (
       <>
-        <H2>Return window and eligibility</H2>
+        <H2>Return window</H2>
+        <p>You have {policy.returnWindow}.</p>
+        <H2>Return conditions</H2>
         <p>
-          Return window: {fact(policy.returnWindow, "return window")}. Condition required: {fact(policy.returnCondition, "return condition requirements")}.
+          To be eligible for a voluntary (change-of-mind) return, {policy.returnCondition}. Please note that {policy.nonReturnable}.
         </p>
-        <p>Items that cannot be returned: {fact(policy.nonReturnable, "non-returnable items, if any")}.</p>
         <H2>How to request a return</H2>
-        <p>Contact us at {contact} with your order number and the reason for the return. We will reply with the next steps.</p>
-        <H2>Damaged, incorrect or missing items</H2>
         <p>
-          If an item arrives damaged, is not what you ordered, or is missing from your order, contact us at {contact} as soon as possible with your
-          order number and, where possible, photos.
+          Contact EverMerry customer support at {contact} with your order number and the reason for the return. We will confirm whether the
+          return is authorized and send you the return instructions. Please do not send a return without authorization and instructions
+          from us: returns are not accepted in person, and our storage location is not a returns address.
         </p>
-        <H2>Refunds</H2>
+        <H2>Damaged, defective or incorrect products</H2>
         <p>
-          Refund method: {fact(policy.refundMethod, "refund method")}. Refund timing: {fact(policy.refundTiming, "refund processing time")}.
+          If a product arrives damaged, is defective, or is not what you ordered, contact us at {contact} as soon as possible with your order
+          number and, where possible, photos. EverMerry resolves verified cases and covers the applicable return shipping costs.
         </p>
         <H2>Return shipping</H2>
-        <p>{fact(policy.returnShippingCost, "who pays return shipping")}.</p>
+        <p>{policy.returnShippingCost}.</p>
+        <H2>Refunds</H2>
+        <p>
+          Refunds are issued to {policy.refundMethod}. For voluntary returns, refunds are processed {policy.refundTiming}.
+        </p>
         {statutory}
       </>
     ),
   },
-
   cancellation: {
     title: "Cancellation policy",
     description: "How to cancel an order before or after dispatch, and your rights under Ontario law.",
@@ -129,7 +127,7 @@ export const policies: Record<string, PolicyPage> = {
       <>
         <H2>Cancelling before dispatch</H2>
         <p>
-          To cancel, contact us at {contact} with your order number. Cancellation window: {fact(policy.cancellationWindow, "cancellation window")}.
+          To cancel, contact us at {contact} with your order number. You may request cancellation {policy.cancellationWindow}.
           If we cancel your order before dispatch, you receive a full refund of the amount paid.
         </p>
         <H2>Orders already dispatched</H2>
@@ -144,7 +142,10 @@ export const policies: Record<string, PolicyPage> = {
           These rights apply regardless of anything in this policy.
         </p>
         <H2>Refunds after cancellation</H2>
-        <p>Refunds are issued to {fact(policy.refundMethod, "refund method")} within {fact(policy.refundTiming, "refund processing time")}.</p>
+        <p>
+          Refunds for cancelled orders are issued to {policy.refundMethod}. If you cancel under the <em>Consumer Protection Act, 2002</em>, we
+          refund you within 15 days of your cancellation, as the Act requires.
+        </p>
       </>
     ),
   },
@@ -163,7 +164,7 @@ export const policies: Record<string, PolicyPage> = {
         </p>
         <H2>Prices</H2>
         <p>
-          Prices are in Canadian dollars (CAD). Taxes: {fact(policy.taxesIncluded, "tax treatment")}. Shipping fees:{" "}
+          Prices are in Canadian dollars (CAD), and {policy.taxesIncluded}. Shipping fees:{" "}
           {fact(policy.shippingFees, "shipping fees")}. Your total, with shipping and taxes itemized, is shown at checkout before you pay.
         </p>
         <H2>Availability</H2>
@@ -171,13 +172,12 @@ export const policies: Record<string, PolicyPage> = {
         <H2>Placing an order</H2>
         <p>
           You can review your cart, change quantities and remove items before checkout, and review and correct your details at checkout before
-          confirming payment. Order acceptance: {fact(policy.orderAcceptance, "when an order is accepted")}. A copy of your order is sent to the
-          email address you provide at checkout.
+          confirming payment. A copy of your order is sent to the email address you provide at checkout.
         </p>
         <H2>Payment</H2>
         <p>
-          Payment is processed by Shopify on its hosted checkout. EverMerry does not receive or store your full card details. Accepted methods:{" "}
-          {fact(policy.paymentMethods, "payment methods")}.
+          Payment is processed by Shopify on its hosted checkout. EverMerry does not receive or store your full card details. The accepted payment methods are
+          shown at checkout.
         </p>
         <H2>Delivery, cancellation and returns</H2>
         <p>
@@ -273,13 +273,12 @@ export const policies: Record<string, PolicyPage> = {
         </p>
         <H2>Service providers</H2>
         <p>
-          We use service providers to run the store, including Shopify (store, checkout and payments), our website host, delivery providers (
-          {fact(policy.carriers, "delivery providers")}) and, with your consent, Meta. They receive only the information needed for their service.
+          We use service providers to run the store, including Shopify (store, checkout and payments), our website host, the delivery providers that deliver your order and, with your consent, Meta. They receive only the information needed for their service.
           Some providers may process information outside Canada.
         </p>
         <H2>Retention and safeguards</H2>
         <p>
-          We keep personal information only as long as needed for the purposes above and legal requirements: {fact(policy.dataRetention, "retention periods")}.
+          Personal information: {policy.dataRetention}.
           We use reasonable safeguards appropriate to the sensitivity of the information.
         </p>
         <H2>Your rights</H2>

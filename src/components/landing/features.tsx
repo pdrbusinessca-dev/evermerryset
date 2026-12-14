@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { publishable, specsFor, type Product, type Spec } from "@/lib/commerce/types";
 import { productImages } from "@/config/product-images";
 import { deliveryServices, site, whatsapp, whatsappUrl } from "@/config/site";
+import { standardWindow } from "@/lib/delivery";
 import { ShowcaseMedia, ShowcaseSizes, type ShowcasePhoto, type ShowcaseSize } from "./size-showcase";
 
 /*
@@ -105,7 +106,7 @@ export function Features({ tree }: { tree: Product }) {
   const heights = sizes.map((s) => s.dimensions?.match(/× ([\d.]+)"$/)?.[1]).filter(Boolean) as string[];
   const toronto = site.delivery.find((d) => d.region === deliveryServices.freeStandardRegion);
   const deliveryNote = toronto?.sameDay
-    ? `Free delivery across ${deliveryServices.freeStandardRegion}, same day when you order before ${deliveryServices.sameDay.cutoffLabel}.`
+    ? `FREE Standard Delivery across ${deliveryServices.freeStandardRegion} in ${standardWindow}. Express Same-Day for eligible addresses ordering before ${deliveryServices.sameDay.cutoffLabel}.`
     : "Delivery options are shown at checkout.";
 
   return (

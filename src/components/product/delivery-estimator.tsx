@@ -4,7 +4,7 @@ import { useId, useState, useSyncExternalStore } from "react";
 import { deliveryServices as svc, whatsapp, whatsappUrl } from "@/config/site";
 import { WhatsAppIcon } from "@/components/support/whatsapp-icon";
 import { normalizePostalCode, zoneFor } from "@/config/delivery-zones";
-import { beforeSameDayCutoff, deliveryFor } from "@/lib/delivery";
+import { beforeSameDayCutoff, deliveryFor, afterCutoff, standardWindow } from "@/lib/delivery";
 
 const STORAGE_KEY = "em_postal_v1"; // this browser session only
 
@@ -32,7 +32,7 @@ function check(input: string, now: Date = new Date()): Result {
   if (!code) return { kind: "invalid" };
   const zone = zoneFor(code);
   const policy = zone ? deliveryFor(zone.region) : null;
-  if (!zone || !policy) return { kind: "unlisted", code };
+  if (!zone || !zone.confirmed || !policy) return { kind: "unlisted", code };
   const free = zone.region === svc.freeStandardRegion;
   const sameDayFsa = svc.sameDay.eligibleFsas === null || svc.sameDay.eligibleFsas.includes(code.slice(0, 3));
   if (policy.sameDay && zone.region === svc.sameDay.region && sameDayFsa) {
@@ -159,10 +159,10 @@ export function DeliveryEstimator({ anchor }: { anchor?: string } = {}) {
               {result.beforeCutoff ? (
                 <>
                   <p className="text-[1.0625rem] font-semibold leading-snug tracking-[-0.01em] text-pine" data-testid="delivery-headline">
-                    Great news! Same-day delivery may be available for your area when you order before {svc.sameDay.cutoffLabel}.
+                    Great news! Express Same-Day: order before {svc.sameDay.cutoffLabel} for delivery by {svc.sameDay.deliverByLabel} today.
                   </p>
                   <p className="mt-1 text-[0.9375rem] font-medium leading-snug text-ink">
-                    Orders placed after {svc.sameDay.cutoffLabel} are estimated to arrive within {result.withinDays} calendar days.
+                    {afterCutoff()}.
                   </p>
                 </>
               ) : (
@@ -171,7 +171,7 @@ export function DeliveryEstimator({ anchor }: { anchor?: string } = {}) {
                     Great news! We deliver to your area.
                   </p>
                   <p className="mt-1 text-[0.9375rem] font-medium leading-snug text-ink">
-                    Orders placed after {svc.sameDay.cutoffLabel} are estimated to arrive within {result.withinDays} calendar days.
+                    {afterCutoff()}.
                   </p>
                 </>
               )}
@@ -182,8 +182,8 @@ export function DeliveryEstimator({ anchor }: { anchor?: string } = {}) {
               )}
               <p className="mt-1.5 text-sm leading-snug text-muted">
                 {result.beforeCutoff
-                  ? `Same-day delivery is ${svc.sameDay.conditions}; the cutoff is ${svc.sameDay.cutoffLabel} Toronto local time.`
-                  : `Same-day delivery may be available for orders placed before ${svc.sameDay.cutoffLabel} (Toronto local time), ${svc.sameDay.conditions}.`}{" "}
+                  ? `Same-day delivery is ${svc.sameDay.conditions}; the cutoff is ${svc.sameDay.cutoffLabel} Toronto local time. Standard Delivery: ${standardWindow}.`
+                  : `Same-day delivery may be available for orders placed before ${svc.sameDay.cutoffLabel} (Toronto local time), ${svc.sameDay.conditions}. Standard Delivery: ${standardWindow}.`}{" "}
                 {result.code}. Your delivery details are confirmed at checkout.
               </p>
             </div>
@@ -197,9 +197,8 @@ export function DeliveryEstimator({ anchor }: { anchor?: string } = {}) {
                 Great news! We deliver to your area.
               </p>
               <p className="mt-1 text-[0.9375rem] font-medium leading-snug text-ink">
-                {result.minDays > 0
-                  ? `Estimated delivery: ${result.minDays}–${result.maxDays} calendar days after purchase.`
-                  : `Estimated delivery: within ${result.maxDays} calendar days after purchase.`}
+                Standard Delivery: estimated {standardWindow}.
+                {result.free && <span className="block text-sm font-normal text-muted">Same-day eligibility for your address isn&apos;t confirmed online yet. Message us to ask.</span>}
               </p>
               {result.free && (
                 <p className="mt-1 text-[0.9375rem] font-medium text-pine" data-testid="delivery-free">

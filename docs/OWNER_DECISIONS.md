@@ -67,17 +67,41 @@ store's own inventory decides whether an item can be bought.
   Halton postal code list is PROPOSED, `confirmed: false`), shipping origin, delivery
   providers, tracking availability, and the failed-delivery or wrong-address procedure.
 
-## Returns, refunds and cancellations
-- Missing: return window, return conditions, non-returnable items, who pays return
-  shipping, refund method, refund processing time and cancellation window.
+## Returns, refunds and cancellations (DECIDED, owner 14 Dec 2026 02:03; published wording in policies.tsx)
+- Return request window: 14 calendar days after receipt. Condition: unused, unassembled, original packaging.
+- Not eligible for voluntary return: signs of use, assembly or customer-caused damage (statutory rights preserved).
+- Damaged, defective or incorrectly supplied (verified): EverMerry resolves and covers applicable return shipping.
+- Change of mind: customer pays return shipping. Refund: original payment method, within 10 calendar days after
+  the returned product is received and inspected. CPA cancellations: refund within 15 days.
+- Returns only after the customer contacts support for authorization and instructions. The storage facility is
+  NOT a returns address and is never given as one.
+- Cancellation: on request until dispatch; statutory CPA cancellation rights preserved.
+- Effective date: the production build date (Toronto), i.e. the publication date.
+- Still open (not published, not invented): payment methods are described as "shown at checkout".
+- Legal business name: "Hype Company Canada" (sole proprietorship) in Shopify Payments. Renaming to EverMerry needs a
+  business name registration document; not changed (14 Dec 2026).
+
+Ontario context (official sources, checked 14 Dec 2026; not legal advice):
+- Ontario law does not require a store to offer refunds or exchanges for change of mind; a written
+  policy is recommended (ontario.ca/page/returns-exchanges-and-warranties-ontario).
+- Internet agreements over $50 fall under the Consumer Protection Act, 2002. Required information must
+  be disclosed before purchase, including any rights the business adds to cancel, return, exchange or
+  refund (ontario.ca/page/safe-online-shopping). If a consumer cancels a CPA agreement, a full refund is
+  due within 15 calendar days (Ontario business guide to consumer protection).
+- A refund can be claimed if a product is not delivered within 30 days of the promised delivery date
+  (ontario.ca/page/your-rights-under-consumer-protection-act).
 
 ## Purchase terms, payment and tax
 - Missing: accepted payment methods (Shop Pay is shown only when Shopify confirms it),
   whether listed prices include sales tax (HST), and when an order is accepted.
+- Note (14 Dec 2026): the Shopify Canada market is set to "Include duties and taxes at checkout",
+  while the site says taxes are itemized at checkout. Owner to confirm which is intended.
+- Checkout shows the store name "Evermerry" (lowercase m, Settings → General → Store name). Owner to
+  decide whether to change it to "EverMerry" (not changed: not authorized).
 
 ## Business identity
 - Legal business name: none is published.
-- Address: RESOLVED 10 Dec 2026. The owner confirmed 139 Main Street, Unionville, Markham, Ontario, L3R 2G6, which is also the warehouse. Geocoded with OpenStreetMap Nominatim to 43.8655466, -79.3105079 (node 896786523) and checked by reverse lookup. Note: OpenStreetMap lists retail tenants at 139 (a restaurant, dry cleaner, gelato shop and florist on Historic Main Street), so confirm that "warehouse" is the right public label for this address.
+- Address (owner, 14 Dec 2026): the storage location in docs/OPERATIONS.md is the published address. It is not a storefront, pickup point or returns address.
 - Support hours of Monday–Friday, 9:00 AM–5:00 PM ET are shown, as supplied in an earlier
   brief. Confirm them.
 - No email address is published, by owner decision.
@@ -96,10 +120,8 @@ store's own inventory decides whether an item can be bought.
   not to use Meta advertising, the banner and the Meta sections of the privacy and cookie
   policies should be removed. If you do use it, set both values in production.
 
-## Location section ("Markham")
-- Updated 10 Dec 2026: the section shows an embedded **Google Map** of the address, and Get Directions opens Google Maps directions. Leaflet and OpenStreetMap were removed.
-- **Google Maps key (recommended before launch):** without a key the site uses Google's keyless embed. To use the official Maps Embed API, create a key in Google Cloud and enable only the "Maps Embed API". Restrict it to the HTTP referrers `https://evermerry.ca/*` and `https://www.evermerry.ca/*`, then set `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_API_KEY` in the hosting environment and redeploy. The Embed API has no usage charge. This key is meant to appear in the page, which is why the referrer restriction matters.
-- **Postal code:** Google Maps lists 139 Main St Unionville under **L3R 1R8**. The site shows L3R 2G6, as you confirmed. The map pin is placed by street address, so it is correct either way, but Google's place card inside the map shows L3R 1R8. Confirm which code is right; if it's L3R 1R8, update `business.address` in `src/config/site.ts` and the three address lines in `src/config/location.ts`.
+## Location section
+Shows the storage location (docs/OPERATIONS.md) on a Google map, with a note that it is not a store or pickup point.
 
 ## SEO
 - Set `NEXT_PUBLIC_SITE_URL=https://evermerry.ca` in production. Canonical URLs, the sitemap,

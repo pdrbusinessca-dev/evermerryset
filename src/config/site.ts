@@ -15,15 +15,14 @@ export const site = {
   locale: "en-CA",
   currency: "CAD",
   /**
-   * THE delivery policy (owner, 13 Dec 2026; replaces the 10 Dec 2–4 / 2–6 day estimates).
-   * Every page, the postal code checker, the FAQ, policies and the campaign read it from here
-   * through src/lib/delivery.ts. `region` is the zone key in src/config/delivery-zones.ts.
-   * - Toronto: same-day for orders placed before the cutoff (Toronto time), subject to address
-   *   eligibility and operational availability; orders after the cutoff within `withinDays`.
-   * - Outside Toronto (the farther areas): `minDays`–`maxDays` calendar days after purchase, never same-day.
+   * THE delivery policy (owner, 14 Dec 2026). Every page reads it from here through src/lib/delivery.ts.
+   * - Standard: free, 1–3 business days (`deliveryServices.standard`).
+   * - Toronto only: Express Same-Day, see `deliveryServices.sameDay`. Orders at or after the cutoff go by
+   *   Standard Delivery (owner, 14 Dec 2026 01:37: no other service exists).
+   * `region` is the zone key in src/config/delivery-zones.ts. `minDays`–`maxDays` are BUSINESS days.
    */
   delivery: [
-    { region: "Toronto", label: "Inside Toronto", sameDay: true, withinDays: 2 },
+    { region: "Toronto", label: "Inside Toronto", sameDay: true, withinDays: 3 },
     { region: "Outside Toronto", label: "Outside Toronto", sameDay: false, minDays: 1, maxDays: 3 },
   ],
 } as const;
@@ -40,6 +39,8 @@ export const site = {
 export const deliveryServices = {
   /** Standard delivery is free within this region. */
   freeStandardRegion: "Toronto",
+  /** Standard delivery window, in business days. */
+  standard: { minDays: 1, maxDays: 3 },
   /**
    * Same-day delivery (owner, 13 Dec 2026, reconfirmed 17:40): Toronto zone only, cutoff in Toronto local time,
    * every day. Always worded as "may be available": it depends on address eligibility and operational availability.
@@ -47,15 +48,36 @@ export const deliveryServices = {
   sameDay: {
     region: "Toronto",
     cutoffHour: 12,
-    cutoffLabel: "12 PM",
+    cutoffLabel: "12:00 PM",
+    deliverByLabel: "8:00 PM",
     timeZone: "America/Toronto",
     conditions: "subject to address eligibility and operational availability",
     /**
-     * FSAs eligible for same-day. null = every FSA in the verified Toronto zone
-     * (src/config/delivery-zones.ts). Never extended to the outside-Toronto list.
+     * Toronto FSAs the owner has verified as serviceable same-day, e.g. ["M5V"]. Empty = none verified yet, so
+     * the postal code checker makes no same-day claim for any address. null = every Toronto-zone FSA.
      */
-    eligibleFsas: null as readonly string[] | null,
+    eligibleFsas: [] as readonly string[] | null,
   },
+} as const;
+
+/**
+ * EverMerry's warehouse and operations location (owner, 14 Dec 2026): where its inventory is stored. Change it here only.
+ * Not EverMerry's registered legal address. `phone` is the storage facility's own number, never EverMerry's
+ * customer service line (that is `business.phone`, +1 (437) 779-9662).
+ * It is self-storage: never present it as a store, pickup point or returns address. See docs/OPERATIONS.md.
+ */
+export const storageLocation = {
+  name: "Apple Self Storage – Erindale",
+  street: "1010 Central Pkwy W",
+  locality: "Mississauga, ON L5C 0A6",
+  country: "Canada",
+  full: "Apple Self Storage – Erindale, 1010 Central Pkwy W, Mississauga, ON L5C 0A6, Canada",
+  phone: "+1 647-977-0513",
+  phoneHref: "tel:+16479770513",
+  mapsUrl: "https://www.google.com/maps/dir/?api=1&destination=Apple+Self+Storage%2C+1010+Central+Pkwy+W%2C+Mississauga%2C+ON+L5C+0A6%2C+Canada",
+  label: "Warehouse & Operations Location",
+  note: "EverMerry's inventory is stored here. Not a store, pickup point or returns address. Apple Self Storage is the storage facility, not affiliated with EverMerry.",
+  phoneLabel: "Storage facility phone (Apple Self Storage, not EverMerry customer service)",
 } as const;
 
 /** Supplier identity (required before launch). */
@@ -65,9 +87,8 @@ export const business: Record<
 > = {
   legalName: null, // pending confirmation: never invent one
   operatingName: "EverMerry",
-  // Owner-confirmed 10 Dec 2026 (postal code corrected from M3R to L3R 2G6);
-  // Google Maps lists this street address under L3R 1R8: owner to confirm the postal code.
-  address: "139 Main Street, Unionville, Markham, Ontario, L3R 2G6, Canada",
+  // Owner decision 14 Dec 2026: the storage location is the published address.
+  address: storageLocation.full,
   supportEmail: null, // no email is displayed, by owner's decision
   phone: "+1 (437) 779-9662",
   supportHours: "Monday–Friday, 9:00 AM–5:00 PM Eastern Time",
@@ -119,25 +140,29 @@ export const policy: Record<
   string | null
 > = {
   processingTime: null,
-  shippingOrigin: null,
+  shippingOrigin: storageLocation.locality,
   deliveryAreas: null,
   // Owner decision 10 Dec 2026 (Christmas delivery campaign).
-  shippingFees: "Standard delivery is free across Toronto. For other areas, any shipping charge is shown at checkout",
+  shippingFees: "Standard Delivery is free (CAD $0)",
   carriers: null,
   tracking: null,
   failedDelivery: null,
-  returnWindow: null,
-  returnCondition: null,
-  returnShippingCost: null,
-  refundMethod: null,
-  refundTiming: null,
-  nonReturnable: null,
-  cancellationWindow: null,
-  paymentMethods: null,
-  taxesIncluded: null,
+  // Returns, refunds and cancellation: owner decisions, 14 Dec 2026 02:03.
+  returnWindow: "14 calendar days after you receive your order to request a return",
+  returnCondition: "products must be unused, unassembled and in their original packaging",
+  returnShippingCost:
+    "For change-of-mind returns, you pay the return shipping. For verified damaged, defective or incorrectly supplied products, EverMerry covers the applicable return shipping",
+  refundMethod: "the original payment method",
+  refundTiming: "within 10 calendar days after we receive and inspect the returned product",
+  nonReturnable:
+    "items showing signs of use, assembly or customer-caused damage are not eligible for a voluntary return. This does not limit your rights for damaged, defective or incorrectly supplied products, or under consumer protection law",
+  cancellationWindow: "until your order is dispatched",
+  paymentMethods: null, // shown on Shopify's checkout; not listed here
+  taxesIncluded: "prices are shown before applicable taxes. Taxes are calculated and itemized at checkout, so you can review the final amount before you pay",
   orderAcceptance: null,
-  dataRetention: null,
-  policyEffectiveDate: null,
+  dataRetention: "we keep it only as long as necessary for the purposes described in this policy and to meet applicable legal obligations",
+  // The production build date in Toronto, i.e. the date this version is published.
+  policyEffectiveDate: new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "long", day: "numeric" }).format(new Date()),
 };
 
 /** Accessory categories that upsell sections will show once real products exist in Shopify. */

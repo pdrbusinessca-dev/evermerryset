@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_rethrow } from "next/navigation";
 import { catalog } from "./catalog";
 import { shopifyConfigured, shopifyProvider } from "./shopify";
 import type { CommerceProvider, Product } from "./types";
@@ -58,10 +59,20 @@ export function withSiteFacts(p: Product): Product {
   };
 }
 
+/** A product that can be read about but not bought right now. */
+const unavailable = (p: Product): Product => ({ ...p, availableForSale: false, variants: p.variants.map((v) => ({ ...v, availableForSale: false })) });
+
 const shopifyWithFacts: CommerceProvider = {
   name: "shopify",
+  // Outside the cached fetch, so a failure is never cached as the catalog.
   async getProducts() {
-    return sortAccessories((await shopifyProvider.getProducts()).map(withSiteFacts));
+    try {
+      return sortAccessories((await shopifyProvider.getProducts()).map(withSiteFacts));
+    } catch (e) {
+      unstable_rethrow(e); // Next.js prerender signals are not Shopify failures
+      console.error("Shopify catalog unavailable", e);
+      return catalog.map(unavailable);
+    }
   },
   async getProduct(handle) {
     const p = await shopifyProvider.getProduct(handle);

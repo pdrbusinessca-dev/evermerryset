@@ -16,7 +16,7 @@ with sync_playwright() as pw:
         cards = p.get_by_test_id("showcase-size")
         ok(cards.count() == 2, f"{vw}px two size cards")
         txt = sec.inner_text()
-        ok("$67.90" in txt and "$83.90" in txt and '47.2" × 47.2" × 72"' in txt and '53.1" × 53.1" × 84"' in txt, f"{vw}px prices and dimensions from the catalog")
+        ok("$43.90" in txt and "$47.90" in txt and '47.2" × 47.2" × 72"' in txt and '53.1" × 53.1" × 84"' in txt, f"{vw}px prices and dimensions from the catalog")
         ok("350 pre-lit LED lights" in txt and "11 lighting modes" in txt and "for the Standard 6 ft tree" in txt, f"{vw}px benefits from confirmed specs, 6 ft note kept")
         # Mobile order: heading, photo, cards, benefits, CTA
         y = lambda sel: p.locator(sel).first.bounding_box()["y"]
@@ -34,8 +34,8 @@ with sync_playwright() as pw:
         cards.nth(1).click(); p.wait_for_timeout(250)
         offer_checked = p.evaluate("document.querySelector('#size-select input:checked')?.value")
         price = p.locator("#tree-price").inner_text()
-        ok(cards.nth(1).get_attribute("data-selected") is not None and offer_checked == "7 ft" and "$83.90" in price, f"{vw}px 7 ft in showcase selects 7 ft in the purchase section ({offer_checked}, {price.splitlines()[0]})")
-        ok("Large tree 7 ft, $83.90 CAD" in p.get_by_test_id("showcase-choice").inner_text(), f"{vw}px choice line follows")
+        ok(cards.nth(1).get_attribute("data-selected") is not None and offer_checked == "7 ft" and "$47.90" in price, f"{vw}px 7 ft in showcase selects 7 ft in the purchase section ({offer_checked}, {price.splitlines()[0]})")
+        ok("Large tree 7 ft, $47.90 CAD" in p.get_by_test_id("showcase-choice").inner_text(), f"{vw}px choice line follows")
         # CTA -> purchase selector, size kept, focus on the checked size
         p.get_by_test_id("choose-tree").click(); p.wait_for_timeout(1200)
         bx = p.locator("#size-select").bounding_box()

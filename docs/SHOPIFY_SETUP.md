@@ -8,8 +8,8 @@
 
   | Product | Product ID | Variant | Variant ID | Price |
   |---|---|---|---|---|
-  | Premium Christmas Tree (`premium-christmas-tree`) | 15798053306592 | 6 ft | 69728074498272 | CAD 67.90 |
-  | | | 7 ft | 69728074531040 | CAD 83.90 |
+  | Premium Christmas Tree (`premium-christmas-tree`) | 15798053306592 | 6 ft | 69728074498272 | CAD 43.90 (14 Dec 2026; was 67.90) |
+  | | | 7 ft | 69728074531040 | CAD 47.90 (14 Dec 2026; was 83.90) |
   | Christmas Ornament Set (`christmas-ornament-set`) | 15798053765344 | Default | 69728077250784 | CAD 16.90 |
   | Illuminated Christmas Tree Star Topper (`illuminated-christmas-tree-star-topper`) | 15798054486240 | Default | 69728080494816 | CAD 14.90 |
   | Red Velvet Christmas Tree Skirt (`red-velvet-christmas-tree-skirt`) | 15798188277984 | Default | 69728954712288 | CAD 9.90 |
@@ -66,8 +66,8 @@ Status: **not connected.** The integration code is written but has not been test
 
    | Product (handle) | Option `Size` | Price (CAD) |
    |---|---|---:|
-   | Premium Christmas Tree (`premium-christmas-tree`) | `6 ft` | 67.90 |
-   | Premium Christmas Tree (`premium-christmas-tree`) | `7 ft` | 83.90 |
+   | Premium Christmas Tree (`premium-christmas-tree`) | `6 ft` | 43.90 |
+   | Premium Christmas Tree (`premium-christmas-tree`) | `7 ft` | 47.90 |
    | Christmas Ornament Set (`christmas-ornament-set`) | none (single variant) | 16.90 |
    | Warm White LED String Lights (`warm-white-led-string-lights`) | none (single variant) | 12.90 |
    | Illuminated Christmas Tree Star Topper (`illuminated-star-tree-topper`) | none (single variant) | 14.90 |

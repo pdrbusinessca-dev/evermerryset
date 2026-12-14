@@ -1,7 +1,7 @@
 import { location } from "@/config/location";
 
 /**
- * The warehouse on Google Maps: an embedded Google map of the address, in a
+ * The storage location on Google Maps: an embedded Google map of the address, in a
  * rounded frame matching the site's cards. Loads lazily (it sits below the
  * purchase section) and only when it comes near the screen.
  *
@@ -10,7 +10,7 @@ import { location } from "@/config/location";
  * blocked frame. The live site always shows the map.
  */
 export function LocationMap() {
-  const w = location.warehouse;
+  const w = location.storage;
   const frame =
     "relative aspect-[4/3] w-full overflow-hidden rounded-[1.75rem] border border-pine/15 bg-surface shadow-[0_1px_0_rgb(255_255_255/0.9)_inset,0_24px_48px_-30px_rgb(14_36_29/0.45)] sm:aspect-[16/11]";
 
@@ -33,7 +33,7 @@ export function LocationMap() {
     <div className={frame} data-testid="location-map" data-map="google">
       <iframe
         src={location.mapEmbedUrl}
-        title={`Google Map showing EverMerry at ${w.full}`}
+        title={`Google Map showing EverMerry's storage location: ${w.full}`}
         className="absolute inset-0 size-full border-0"
         loading="lazy"
         referrerPolicy="strict-origin-when-cross-origin"

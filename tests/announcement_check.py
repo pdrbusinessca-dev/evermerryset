@@ -6,7 +6,7 @@ import io, re, urllib.request
 B = "http://127.0.0.1:3100"; res = []
 def ok(c, m): res.append(("PASS " if c else "FAIL ") + m)
 INIT = "if (window===window.top) localStorage.setItem('em_consent_v1', JSON.stringify({analytics:false,advertising:false,decidedAt:'test'}))"
-MSGS = ["BEST CHRISTMAS TREE DEALS IN TORONTO", "FAST DELIVERY ACROSS TORONTO & GTA", "SAME-DAY EXPRESS AVAILABLE IN ELIGIBLE TORONTO AREAS"]
+MSGS = ["BEST CHRISTMAS TREE DEALS IN TORONTO", "FAST DELIVERY ACROSS TORONTO & GTA", "EXPRESS SAME-DAY AVAILABLE IN ELIGIBLE TORONTO AREAS"]
 WIDTHS = ((1440, 900), (1024, 768), (768, 1024), (430, 932), (390, 844), (375, 812))
 PAGES = ["/", "/delivery", "/faq", "/contact", "/cart", "/policies/shipping"]
 

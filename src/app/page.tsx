@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
 import Link from "next/link";
 import { deliveryServices, policy } from "@/config/site";
-import { allEstimates } from "@/lib/delivery";
+import { allEstimates, standardWindow } from "@/lib/delivery";
 import { commerce, isCheckoutEnabled, minPrice } from "@/lib/commerce";
 import { sizeName } from "@/lib/commerce/sizes";
 import { formatPrice } from "@/lib/format";
@@ -23,11 +23,12 @@ import { licensedTreeReviews } from "@/content/reviews/licensed-6ft-tree";
 import { collectReviews, summarizeDisplay } from "@/lib/reviews/display";
 import { CustomerReviews } from "@/components/reviews/customer-reviews";
 import { FinalCta } from "@/components/landing/final-cta";
+import { FinalStock } from "@/components/landing/final-stock";
 
 /**
  * Single-product sales page: the Premium Christmas Tree (tree and stand), with
  * optional accessories added as separate cart lines.
- * Order: hero banner → product and accessories → benefits → reviews →
+ * Order: hero banner → product and accessories → delivery → remaining-stock campaign → benefits → reviews →
  * delivery → FAQ → final call to action. Solid backgrounds only (#FAF9F5,
  * #F7F7F2, #FFFFFF); product photos live only in the gallery and product cards.
  */
@@ -53,7 +54,8 @@ export default async function SalesPage() {
   const shown = summarizeDisplay(shownReviews);
   // Under the title: rating and count of the reviews actually shown; nothing when there are none.
   const titleRating = rating ?? (shown ? { average: shown.average, count: shown.count } : null);
-  const titleRatingSource = rating ? null : (shownReviews.find((r) => r.source?.platform)?.source?.platform ?? null);
+  // Third-party reviews always say so next to the rating; unnamed sources (licence: no publisher name) read "another retailer".
+  const titleRatingSource = rating ? null : shownReviews.some((r) => r.source) ? (shownReviews.find((r) => r.source?.platform)?.source?.platform ?? "another retailer") : null;
   const { shopPay } = await commerce.getCheckoutOptions();
   // Price summary built from the catalog (Shopify once connected): never hard-coded.
   const priceSummary = tree.variants
@@ -68,6 +70,8 @@ export default async function SalesPage() {
       <Offer tree={tree} accessories={accessories} rating={titleRating} ratingSource={titleRatingSource} shopPay={shopPay} checkout={checkoutEnabled} />
       {/* Christmas delivery campaign: reassurance right after the purchase section. */}
       <ChristmasDelivery />
+      {/* "The last trees of the season": the 2026 remaining-stock campaign. */}
+      <FinalStock tree={tree} />
       {/* Location sits between the product information and the reviews. */}
       <LocationSection />
       {/* EverMerry's own reviews plus licensed reviews from another retailer's customers, origin disclosed. */}
@@ -110,7 +114,7 @@ export default async function SalesPage() {
             title: "Delivered to your door",
             body: (
               <>
-                Standard delivery is free across {deliveryServices.freeStandardRegion}.{" "}
+                Standard delivery is free across {deliveryServices.freeStandardRegion}, in {standardWindow}.{" "}
                 {allEstimates()} These are estimates, not guaranteed dates.{" "}
                 <Link href="/policies/shipping" className="text-ink underline underline-offset-4">
                   Shipping policy

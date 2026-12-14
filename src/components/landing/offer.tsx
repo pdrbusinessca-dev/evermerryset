@@ -188,6 +188,9 @@ export function Offer({
               <span className="text-[2.375rem] font-medium leading-none tracking-[-0.035em] tabular-nums text-ink sm:text-[2.625rem]">{formatPrice(variant.price.amountCents)}</span>
               <span className="text-[0.8125rem] font-semibold tracking-[0.04em] text-muted">CAD</span>
             </p>
+            <p className="mt-1 text-[0.8125rem] text-muted" data-testid="tax-note">
+              Prices exclude applicable taxes. Taxes are calculated at checkout.
+            </p>
             <p className="mt-2 text-[0.875rem] text-muted">
               {/* Both sizes: built-in lights and pine cones (owner, 13 Dec 2026); the count of 40 is confirmed for 6 ft only. */}
               {variant.title === "6 ft"

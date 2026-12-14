@@ -4,23 +4,23 @@ from datetime import datetime, timezone
 B = "http://127.0.0.1:3100"; res = []
 def ok(c, m): res.append(("PASS " if c else "FAIL ") + m)
 INIT = "if (window===window.top) localStorage.setItem('em_consent_v1', JSON.stringify({analytics:false,advertising:false,decidedAt:'test'}))"
-SAME = "Great news! Same-day delivery may be available for your area when you order before 12 PM."
-CUT = "subject to address eligibility and operational availability"
-AFTER = "Orders placed after 12 PM are estimated to arrive within 2 calendar days."
-FAR = "Estimated delivery: 1–3 calendar days after purchase."
+# Approved policy (owner, 14 Dec 2026): Express Same-Day only for CONFIRMED Toronto postal codes (none confirmed yet,
+# `deliveryServices.sameDay.eligibleFsas` is empty), so the checker must never promise same-day; Standard is 1–3 business days.
+STD = "Standard Delivery: estimated 1–3 business days."
+NOT_CONFIRMED = "Same-day eligibility for your address isn't confirmed online yet."
 # December: Toronto is UTC−5.
 T = lambda h, m=0: datetime(2026, 12, 14, h + 5, m, tzinfo=timezone.utc)
 CASES = [
-    ("M5V 2T6", T(10), "same-day", True), ("M5V 2T6", T(11, 59), "same-day", True),
-    ("M5V 2T6", T(12), "same-day-after-cutoff", False), ("M5V 2T6", T(16, 30), "same-day-after-cutoff", False),
-    ("M1B 1A1", T(9), "same-day", True),
-    ("L4C 1A1", T(10), "farther", None), ("L5B 1A1", T(15), "farther", None),
-    ("V6B 1A1", T(10), "unlisted", None), ("M7A 1A1", T(10), "unlisted", None),
+    # Toronto codes, before and after the 12:00 PM cutoff: same answer, no same-day promise.
+    ("M5V 2T6", T(10), "farther"), ("M5V 2T6", T(11, 59), "farther"), ("M5V 2T6", T(12), "farther"), ("M5V 2T6", T(16, 30), "farther"),
+    ("M1B 1A1", T(9), "farther"),
+    # Areas outside Toronto are not confirmed: no estimate at all.
+    ("L4C 1A1", T(10), "unlisted"), ("L5B 1A1", T(15), "unlisted"), ("V6B 1A1", T(10), "unlisted"), ("M7A 1A1", T(10), "unlisted"),
 ]
 with sync_playwright() as pw:
     b = pw.chromium.launch()
     for vw, vh, path in ((1440, 900, "/delivery"), (390, 844, "/"), (375, 812, "/delivery")):
-        for code, when, state, before in CASES:
+        for code, when, state in CASES:
             # Device clock in Tokyo: the cutoff must still follow Toronto time.
             ctx = b.new_context(viewport={"width": vw, "height": vh}, timezone_id="Asia/Tokyo")
             ctx.add_init_script(INIT)
@@ -30,16 +30,14 @@ with sync_playwright() as pw:
             r = box.get_by_test_id("delivery-result"); t = r.inner_text(); st = r.locator("[data-state]").first.get_attribute("data-state")
             label = f"{vw}px {path} {code} at {when.astimezone().strftime('%H:%M')}Z"
             ok(st == state, f"{label}: state {st}")
-            if state == "same-day":
-                ok(t.startswith(SAME) and AFTER in t and CUT in t and "Free standard delivery." in t, f"{label}: same-day is the primary message")
-            if state == "same-day-after-cutoff":
-                ok(SAME not in t and AFTER in t and "Great news! We deliver to your area." in t, f"{label}: after 12 PM, the 2-day message")
+            ok(st not in ("same-day", "same-day-after-cutoff"), f"{label}: never a same-day result while no code is confirmed")
             if state == "farther":
-                ok(t.startswith("Great news! We deliver to your area.") and FAR in t and "same-day" not in t.lower() and "Same-day" not in t, f"{label}: farther area, 1–3 days, no same-day")
+                ok(t.startswith("Great news! We deliver to your area.") and STD in t and NOT_CONFIRMED in t and "Free standard delivery." in t
+                   and "8:00 PM" not in t and "Express Same-Day:" not in t and "calendar days" not in t, f"{label}: Standard 1–3 business days, no same-day promise")
             if state == "unlisted":
-                ok("contact us" in t and "Same-day" not in t and "calendar days" not in t, f"{label}: unknown code, contact us, no estimate")
+                ok("contact us" in t and "Same-day" not in t and "1–3" not in t and "calendar days" not in t, f"{label}: unknown code, contact us, no estimate")
             ok(not p.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{label}: no overflow")
-            if vw == 390 and code == "M5V 2T6" and when in (T(10), T(12)) or vw == 390 and code == "L4C 1A1":
+            if vw == 390 and code in ("M5V 2T6", "L4C 1A1") and when == T(10):
                 box.scroll_into_view_if_needed(); p.wait_for_timeout(200)
                 box.screenshot(path=f"tests/screenshots/checker-{code.replace(' ','')}-{when.hour - 5}.png")
             ctx.close()

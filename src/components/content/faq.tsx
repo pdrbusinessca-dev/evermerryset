@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { deliveryServices, policy } from "@/config/site";
-import { allEstimates, toronto } from "@/lib/delivery";
+import { policy } from "@/config/site";
+import { allEstimates, toronto, afterCutoff, sameDayPromise } from "@/lib/delivery";
 
 /** FAQ answers built only from confirmed facts; unconfirmed facts are omitted (see docs/OWNER_DECISIONS.md). */
 export const faqs: { q: string; a: ReactNode }[] = [
@@ -43,9 +43,8 @@ export const faqs: { q: string; a: ReactNode }[] = [
     q: "Can I get my tree the same day?",
     a: (
       <>
-        It may be, in {deliveryServices.sameDay.region}: order before {deliveryServices.sameDay.cutoffLabel} (Toronto time) and same-day delivery may be available,{" "}
-        {deliveryServices.sameDay.conditions}. Orders placed after {deliveryServices.sameDay.cutoffLabel} are estimated to arrive within{" "}
-        {toronto?.sameDay ? toronto.withinDays : 2} calendar days. Same-day delivery is not offered outside {deliveryServices.sameDay.region}. Check your postal
+        {sameDayPromise}. {toronto?.sameDay && <>{afterCutoff()}.</>}{" "}
+        Check your postal
         code on the product page to see the delivery options for your area.
       </>
     ),

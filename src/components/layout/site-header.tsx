@@ -15,12 +15,12 @@ function CartButton() {
       type="button"
       onClick={openCart}
       className="hdr-chip flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm font-semibold"
-      aria-label={`Open cart, ${count} ${count === 1 ? "item" : "items"}`}
     >
       Cart
       <span className="flex min-w-6 items-center justify-center rounded-full bg-candle px-1.5 text-xs leading-6 text-night tabular-nums shadow-[inset_0_1px_0_rgb(255_255_255/0.5)]">
         {count}
       </span>
+      <span className="sr-only">{count === 1 ? " item" : " items"}, open cart</span>
     </button>
   );
 }

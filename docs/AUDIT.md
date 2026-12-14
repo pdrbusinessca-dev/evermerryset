@@ -23,7 +23,7 @@ Routes: / · /cart · /delivery · /faq · /contact · /policies/[slug] (7) ·
 
 ## Needs the owner
 - [ ] 21 policy facts marked "To be confirmed" (return window, refund method, processing time, shipping fees, delivery areas, tracking, effective date, legal business name…)
-- [x] Business postal code: L3R 2G6 (owner-confirmed 10 Dec 2026)
+- [x] Published address: storage location, see docs/OPERATIONS.md (owner, 14 Dec 2026)
 - [ ] Delivery coverage outside Toronto (proposed FSA list)
 - [ ] Supplier confirmation of the four accessories; image permissions
 - [ ] Is the tree pre-lit? (specs and photos show 350 LEDs; contents say tree and stand)

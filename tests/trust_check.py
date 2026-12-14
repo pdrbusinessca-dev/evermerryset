@@ -27,7 +27,7 @@ with sync_playwright() as pw:
         bgs=p.evaluate("[getComputedStyle(document.querySelector('[data-testid=trust-bar]')).backgroundColor, getComputedStyle(document.querySelector('.hero-art-section')).backgroundColor]")
         ok(bgs[0]==bgs[1]=="rgb(250, 249, 245)", f"{vw}px same cream as the hero {bgs}")
         t=p.get_by_test_id("trust-bar").inner_text()
-        ok("Fast & Secure Delivery" in t and "Secure Payments" in t and "powered by Shopify" in t and "Shop Pay" not in t and "3 Years of Experience" in t and "Happy Customers" in t and not any(ch.isdigit() for ch in t.replace("3 Years","")), f"{vw}px copy as approved; no Shop Pay claim while unconfirmed; no counts")
+        ok("Fast & Secure Delivery" in t and "Secure Payments" in t and "powered by Shopify" in t and "Shop Pay" not in t and "Support You Can Reach" in t and "Clear CAD Prices" in t and "Years of Experience" not in t and "Happy Customers" not in t, f"{vw}px copy as approved (14 Dec 2026: no unverified claims); no Shop Pay claim while unconfirmed")
         ok(not p.evaluate("document.documentElement.scrollWidth>innerWidth") and not errs, f"{vw}px no overflow, no errors")
         p.screenshot(path=f"tests/screenshots/top-{vw}.png")
         p.get_by_test_id("trust-bar").scroll_into_view_if_needed(); p.wait_for_timeout(200)

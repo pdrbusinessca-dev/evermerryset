@@ -21,7 +21,7 @@ export function generateMetadata(): Metadata {
     title: { default: HOME_TITLE, template: `%s | ${site.name}` },
     description: HOME_DESCRIPTION,
     // Meta Business Manager domain verification (owner, 13 Dec 2026). Rendered server-side in <head>.
-    other: { "facebook-domain-verification": "lr8qwpnuzapj5gzpm2zp42x5d027nf" },
+    other: { "facebook-domain-verification": "lr8qwpnuzapj5qzpm2zp42x5d027nf" },
     ...pageSeo(null),
   };
 }

@@ -38,20 +38,23 @@ with sync_playwright() as pw:
     ok(star_img.count() == 1, "star topper shows its photo in Shopify mode (handle alias)")
     ok(not p.locator("#offer [data-accessory]").nth(2).locator("input").is_checked(), "skirt not preselected")
     p.locator("#size-select label").nth(1).click(); p.wait_for_timeout(200)
-    ok("$83.90" in p.locator("#tree-price").inner_text(), "7 ft price from Shopify $83.90")
+    ok("$47.90" in p.locator("#tree-price").inner_text(), "7 ft price from Shopify $47.90")
     p.locator("#size-select label").nth(0).click(); p.wait_for_timeout(200)
-    ok("$67.90" in p.locator("#tree-price").inner_text(), "6 ft price from Shopify $67.90")
+    ok("$43.90" in p.locator("#tree-price").inner_text(), "6 ft price from Shopify $43.90")
+    ok(p.get_by_test_id("tax-note").inner_text().strip() == "Prices exclude applicable taxes. Taxes are calculated at checkout.", "prices shown before taxes, with the tax note")
+    acc = p.locator("#offer").inner_text()
+    ok("$16.90" in acc and "$14.90" in acc and "$9.90" in acc, "accessory prices unchanged: ornament set $16.90, star topper $14.90, skirt $9.90")
     ok("Safe and secure checkout with Shop Pay." in p.locator("[data-testid=trust-bar]").inner_text(), "trust row names Shop Pay (Shopify reports it enabled)")
     ctx.close()
     # Subtotals, each in a fresh Shopify cart
-    cases = [("6 ft", 0, (), "$67.90"), ("7 ft", 1, (), "$83.90"), ("6 ft + ornament set", 0, ("christmas-ornament-set",), "$84.80"),
-             ("6 ft + star topper", 0, ("illuminated-christmas-tree-star-topper",), "$82.80"),
-             ("6 ft + both accessories", 0, ("christmas-ornament-set", "illuminated-christmas-tree-star-topper"), "$99.70"),
-             ("7 ft + ornament set", 1, ("christmas-ornament-set",), "$100.80"), ("7 ft + star topper", 1, ("illuminated-christmas-tree-star-topper",), "$98.80"),
-             ("6 ft + tree skirt", 0, ("red-velvet-christmas-tree-skirt",), "$77.80"),
-             ("6 ft + all three accessories", 0, ("christmas-ornament-set", "illuminated-christmas-tree-star-topper", "red-velvet-christmas-tree-skirt"), "$109.60"),
-             ("7 ft + all three accessories", 1, ("christmas-ornament-set", "illuminated-christmas-tree-star-topper", "red-velvet-christmas-tree-skirt"), "$125.60"),
-             ("7 ft + both accessories", 1, ("christmas-ornament-set", "illuminated-christmas-tree-star-topper"), "$115.70")]
+    cases = [("6 ft", 0, (), "$43.90"), ("7 ft", 1, (), "$47.90"), ("6 ft + ornament set", 0, ("christmas-ornament-set",), "$60.80"),
+             ("6 ft + star topper", 0, ("illuminated-christmas-tree-star-topper",), "$58.80"),
+             ("6 ft + both accessories", 0, ("christmas-ornament-set", "illuminated-christmas-tree-star-topper"), "$75.70"),
+             ("7 ft + ornament set", 1, ("christmas-ornament-set",), "$64.80"), ("7 ft + star topper", 1, ("illuminated-christmas-tree-star-topper",), "$62.80"),
+             ("6 ft + tree skirt", 0, ("red-velvet-christmas-tree-skirt",), "$53.80"),
+             ("6 ft + all three accessories", 0, ("christmas-ornament-set", "illuminated-christmas-tree-star-topper", "red-velvet-christmas-tree-skirt"), "$85.60"),
+             ("7 ft + all three accessories", 1, ("christmas-ornament-set", "illuminated-christmas-tree-star-topper", "red-velvet-christmas-tree-skirt"), "$89.60"),
+             ("7 ft + both accessories", 1, ("christmas-ornament-set", "illuminated-christmas-tree-star-topper"), "$79.70")]
     for name, size, accessories, want in cases:
         ctx, p = page()
         add_from_offer(p, size, accessories)
@@ -70,32 +73,32 @@ with sync_playwright() as pw:
         def settle():
             p.wait_for_timeout(300); p.wait_for_function("!document.querySelector('[aria-busy=true]')", timeout=20000); p.wait_for_timeout(300)
         p.get_by_test_id("upsell-add").first.click(); settle()
-        ok(sub() == "$84.80", f"{tag} upsell adds the ornament set through Shopify: {sub()}")
+        ok(sub() == "$60.80", f"{tag} upsell adds the ornament set through Shopify: {sub()}")
         ok(p.get_by_test_id("upsell-note").is_visible() and "added to your cart." in p.get_by_test_id("upsell-note").inner_text() and p.get_by_test_id("upsell-add").count() == 2, f"{tag} visible confirmation; added accessory no longer offered")
         p.get_by_test_id("upsell-add").first.click(); settle()
-        ok(sub() == "$99.70" and p.get_by_test_id("upsell-add").count() == 1 and "Red Velvet Christmas Tree Skirt" in p.get_by_test_id("cart-upsell").inner_text(), f"{tag} star topper added: {sub()}; skirt still offered")
+        ok(sub() == "$75.70" and p.get_by_test_id("upsell-add").count() == 1 and "Red Velvet Christmas Tree Skirt" in p.get_by_test_id("cart-upsell").inner_text(), f"{tag} star topper added: {sub()}; skirt still offered")
         p.get_by_test_id("upsell-add").first.click(); settle()
-        ok(sub() == "$109.60" and p.get_by_test_id("cart-upsell").count() == 0, f"{tag} tree skirt added through Shopify: {sub()}, upsell gone")
+        ok(sub() == "$85.60" and p.get_by_test_id("cart-upsell").count() == 0, f"{tag} tree skirt added through Shopify: {sub()}, upsell gone")
         p.reload(wait_until="networkidle"); p.wait_for_selector("[data-testid=cart-subtotal]", timeout=20000)
-        ok(sub() == "$109.60", f"{tag} cart persists after reload (Shopify cart via cookie): {sub()}")
+        ok(sub() == "$85.60", f"{tag} cart persists after reload (Shopify cart via cookie): {sub()}")
         tree = p.locator("li[data-line=tree]")
         tree.get_by_role("button", name="Increase quantity").click(); settle()
-        ok(sub() == "$177.50", f"{tag} quantity 2 × 6 ft: {sub()} (expected $177.50)")
+        ok(sub() == "$129.50", f"{tag} quantity 2 × 6 ft: {sub()} (expected $129.50)")
         tree.get_by_role("button", name="Decrease quantity").click(); settle()
         sk = p.locator("li[data-line=accessory]", has_text="Red Velvet Christmas Tree Skirt")
         sk.get_by_role("button", name="Increase quantity").click(); settle()
-        ok(sub() == "$119.50", f"{tag} skirt quantity 2 through Shopify: {sub()} (expected $119.50)")
+        ok(sub() == "$95.50", f"{tag} skirt quantity 2 through Shopify: {sub()} (expected $95.50)")
         sk.get_by_role("button", name=re.compile("^Remove")).click(); settle()
-        ok(sub() == "$99.70" and p.get_by_test_id("upsell-add").count() == 1, f"{tag} skirt removed: {sub()}, offered again")
+        ok(sub() == "$75.70" and p.get_by_test_id("upsell-add").count() == 1, f"{tag} skirt removed: {sub()}, offered again")
         p.locator("li[data-line=accessory]", has_text="Christmas Ornament Set").get_by_role("button", name=re.compile("^Remove")).click(); settle()
-        ok(sub() == "$82.80" and p.locator("li[data-line]").count() == 2, f"{tag} remove ornament set: {sub()}")
+        ok(sub() == "$58.80" and p.locator("li[data-line]").count() == 2, f"{tag} remove ornament set: {sub()}")
         code = p.get_by_test_id("discount-code")
         code.fill("NOTACODE"); p.get_by_test_id("discount-apply").click(); settle()
         ok("can't be applied" in p.get_by_test_id("discount-rejected").inner_text(), f"{tag} invalid code is reported, not applied")
         code.fill("MERRY5"); p.get_by_test_id("discount-apply").click(); settle()
         disc = p.get_by_test_id("cart-discount").inner_text() if p.get_by_test_id("cart-discount").count() else ""
         total = p.get_by_test_id("cart-total").inner_text() if p.get_by_test_id("cart-total").count() else ""
-        ok(disc == "−$4.14" and total == "$78.66", f"{tag} MERRY5 from Shopify: discount {disc}, after discount {total} (5% of $82.80)")
+        ok(disc == "−$2.94" and total == "$55.86", f"{tag} MERRY5 from Shopify: discount {disc}, after discount {total} (5% of $58.80)")
         # The sandbox can't follow Shopify's redirect chain (shop.app), so capture the handoff URL and check it in a real browser.
         handoff = []
         def capture(route):
@@ -115,7 +118,7 @@ with sync_playwright() as pw:
     ctx, p = page()
     add_from_offer(p, 0, ("red-velvet-christmas-tree-skirt",))
     p.goto(B + "/cart", wait_until="networkidle"); p.wait_for_selector("[data-testid=cart-subtotal]", timeout=20000)
-    ok(p.get_by_test_id("cart-subtotal").inner_text() == "$77.80", f"6 ft + skirt cart page subtotal {p.get_by_test_id('cart-subtotal').inner_text()}")
+    ok(p.get_by_test_id("cart-subtotal").inner_text() == "$53.80", f"6 ft + skirt cart page subtotal {p.get_by_test_id('cart-subtotal').inner_text()}")
     cid = urllib.parse.unquote([c for c in ctx.cookies() if c["name"] == "em_cart"][0]["value"])
     api = f"https://{os.environ['SHOPIFY_STORE_DOMAIN']}/api/{os.environ['SHOPIFY_API_VERSION']}/graphql.json"
     q = {"query": "query($id:ID!){cart(id:$id){cost{subtotalAmount{amount currencyCode}} lines(first:10){nodes{quantity cost{amountPerQuantity{amount currencyCode}} merchandise{... on ProductVariant{id product{title}}}}}}}", "variables": {"id": cid}}
@@ -123,7 +126,7 @@ with sync_playwright() as pw:
     cart = json.load(urllib.request.urlopen(req, context=ssl.create_default_context(cafile="/root/.ccr/ca-bundle.crt"), timeout=30))["data"]["cart"]
     lines = {l["merchandise"]["product"]["title"]: (l["merchandise"]["id"], l["cost"]["amountPerQuantity"]["amount"], l["quantity"]) for l in cart["lines"]["nodes"]}
     ok(lines.get("Red Velvet Christmas Tree Skirt") == ("gid://shopify/ProductVariant/69728954712288", "9.9", 1), f"Shopify's cart line: skirt variant 69728954712288 at 9.90 × 1 {lines.get('Red Velvet Christmas Tree Skirt')}")
-    ok(cart["cost"]["subtotalAmount"] == {"amount": "77.8", "currencyCode": "CAD"}, f"Shopify's cart subtotal {cart['cost']['subtotalAmount']}")
+    ok(cart["cost"]["subtotalAmount"] == {"amount": "53.8", "currencyCode": "CAD"}, f"Shopify's cart subtotal {cart['cost']['subtotalAmount']}")
     handoff = []
     p.route(re.compile(r"https://cahsne-1g\.myshopify\.com/.*"), lambda r: (handoff.append(r.request.url), r.fulfill(status=200, content_type="text/html", body="<p>captured</p>")))
     p.get_by_test_id("checkout").click(); p.wait_for_timeout(8000)

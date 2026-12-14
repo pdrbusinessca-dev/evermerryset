@@ -1,9 +1,10 @@
 import { location, locationCopy } from "@/config/location";
+import { business, phoneHref } from "@/config/site";
 import { LocationMap } from "./location-map";
 
-/** Warehouse location: the owner-confirmed address on an embedded Google map. Not an invitation to visit. */
+/** Storage location on an embedded Google map. Not an invitation to visit. */
 export function LocationSection() {
-  const w = location.warehouse;
+  const w = location.storage;
   return (
     <section id="location" aria-labelledby="location-title" className="scroll-mt-20 bg-snow pt-12 font-ui sm:pt-16">
       <div className="mx-auto grid max-w-(--container-site) items-center gap-8 px-5 sm:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-12">
@@ -29,10 +30,24 @@ export function LocationSection() {
             {location.city}, {location.region}, {location.country}
           </p>
           <address className="mt-1 pl-6.5 text-[0.875rem] not-italic leading-relaxed text-muted" data-testid="location-address">
+            {w.name}
+            <br />
             {w.street}
             <br />
             {w.locality}
+            <br />
           </address>
+          <p className="mt-2 pl-6.5 text-[0.875rem] text-ink" data-testid="location-support">
+            EverMerry customer service:{" "}
+            <a href={phoneHref} className="font-semibold text-pine underline underline-offset-4">
+              {business.phone}
+            </a>
+          </p>
+          <p className="mt-1 pl-6.5 text-[0.8125rem] text-muted" data-testid="location-facility-phone">
+            {w.phoneLabel}: {w.phone}
+          </p>
+          <p className="mt-2 pl-6.5 text-[0.8125rem] text-muted">{w.note}
+          </p>
           <a
             href={location.directionsUrl}
             target="_blank"
@@ -44,7 +59,7 @@ export function LocationSection() {
               <path d="M10 2.5l7.5 7.5-7.5 7.5L2.5 10z" />
               <path d="M8 11.5V9.5h4M10.5 8l1.5 1.5-1.5 1.5" />
             </svg>
-            Get Directions
+            View on Google Maps
             <span className="sr-only"> (opens Google Maps in a new tab)</span>
           </a>
         </div>

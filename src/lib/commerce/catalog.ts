@@ -15,10 +15,10 @@ import { galleryOrder, productImages } from "@/config/product-images";
 const supplier = (label: string, value: string): Spec => ({ label, value, status: "confirmed" });
 const confirmed = (label: string, value: string): Spec => ({ label, value, status: "confirmed" });
 
-/** Official sizes and prices (owner, final approval 10 Dec 2026: 6 ft $67.90, 7 ft $83.90). */
+/** Official sizes and prices, before taxes (owner, final approval 14 Dec 2026: 6 ft $43.90, 7 ft $47.90; previously $67.90 / $83.90). */
 const SIZES = {
-  "6 ft": { dimensions: '47.2" × 47.2" × 72" (W × D × H)', price: 6790 },
-  "7 ft": { dimensions: '53.1" × 53.1" × 84" (W × D × H)', price: 8390 },
+  "6 ft": { dimensions: '47.2" × 47.2" × 72" (W × D × H)', price: 4390 },
+  "7 ft": { dimensions: '53.1" × 53.1" × 84" (W × D × H)', price: 4790 },
 } as const;
 type Size = keyof typeof SIZES;
 

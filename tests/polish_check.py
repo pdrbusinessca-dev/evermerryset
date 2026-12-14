@@ -77,14 +77,14 @@ with sync_playwright() as pw:
         ctx.add_init_script(INIT + f";if (window===window.top && !sessionStorage.getItem('seeded')) {{ localStorage.setItem('em_cart_v1', {json.dumps(json.dumps(lines))}); sessionStorage.setItem('seeded','1') }}")
         p = ctx.new_page(); p.goto(B + "/cart", wait_until="networkidle"); p.wait_for_timeout(250); return ctx, p
     sub = lambda p: p.get_by_test_id("cart-subtotal").inner_text()
-    for lines, want, label in (([{"variantId": T6, "quantity": 1}], "$67.90", "6 ft"), ([{"variantId": T7, "quantity": 1}], "$83.90", "7 ft"),
-                               ([{"variantId": T6, "quantity": 1}, {"variantId": ORN, "quantity": 1}], "$84.80", "6 ft + ornament set"),
-                               ([{"variantId": T6, "quantity": 1}, {"variantId": ORN, "quantity": 1}, {"variantId": STAR, "quantity": 1}], "$99.70", "6 ft + both accessories"),
-                               ([{"variantId": T7, "quantity": 1}, {"variantId": ORN, "quantity": 1}, {"variantId": STAR, "quantity": 1}], "$115.70", "7 ft + ornaments + star"),
-                               ([{"variantId": T6, "quantity": 1}, {"variantId": SKIRT, "quantity": 1}], "$77.80", "6 ft + tree skirt"),
-                               ([{"variantId": T6, "quantity": 1}, {"variantId": SKIRT, "quantity": 3}], "$97.60", "6 ft + 3 tree skirts"),
-                               ([{"variantId": T6, "quantity": 1}, {"variantId": ORN, "quantity": 1}, {"variantId": STAR, "quantity": 1}, {"variantId": SKIRT, "quantity": 1}], "$109.60", "6 ft + all three accessories"),
-                               ([{"variantId": T7, "quantity": 1}, {"variantId": ORN, "quantity": 1}, {"variantId": STAR, "quantity": 1}, {"variantId": SKIRT, "quantity": 1}], "$125.60", "7 ft + all three accessories")):
+    for lines, want, label in (([{"variantId": T6, "quantity": 1}], "$43.90", "6 ft"), ([{"variantId": T7, "quantity": 1}], "$47.90", "7 ft"),
+                               ([{"variantId": T6, "quantity": 1}, {"variantId": ORN, "quantity": 1}], "$60.80", "6 ft + ornament set"),
+                               ([{"variantId": T6, "quantity": 1}, {"variantId": ORN, "quantity": 1}, {"variantId": STAR, "quantity": 1}], "$75.70", "6 ft + both accessories"),
+                               ([{"variantId": T7, "quantity": 1}, {"variantId": ORN, "quantity": 1}, {"variantId": STAR, "quantity": 1}], "$79.70", "7 ft + ornaments + star"),
+                               ([{"variantId": T6, "quantity": 1}, {"variantId": SKIRT, "quantity": 1}], "$53.80", "6 ft + tree skirt"),
+                               ([{"variantId": T6, "quantity": 1}, {"variantId": SKIRT, "quantity": 3}], "$73.60", "6 ft + 3 tree skirts"),
+                               ([{"variantId": T6, "quantity": 1}, {"variantId": ORN, "quantity": 1}, {"variantId": STAR, "quantity": 1}, {"variantId": SKIRT, "quantity": 1}], "$85.60", "6 ft + all three accessories"),
+                               ([{"variantId": T7, "quantity": 1}, {"variantId": ORN, "quantity": 1}, {"variantId": STAR, "quantity": 1}, {"variantId": SKIRT, "quantity": 1}], "$89.60", "7 ft + all three accessories")):
         ctx, p = cart_page(1440, 900, lines); ok(sub(p) == want, f"cart {label}: subtotal {sub(p)}"); ctx.close()
     for vw, vh in WIDTHS:
         ctx, p = cart_page(vw, vh, [{"variantId": T6, "quantity": 1}])
@@ -102,7 +102,7 @@ with sync_playwright() as pw:
         ok(cb["y"] >= sb["y"] + sb["height"] - 1, f"{vw}px secure line sits under the CTA")
         ok(p.get_by_test_id("cart-charges-note").inner_text().strip() == "Shipping and applicable taxes are calculated at checkout.", f"{vw}px charges note")
         dn = p.get_by_test_id("cart-delivery-note").inner_text()
-        ok("same-day delivery may be available when you order before 12 PM" in dn and "within 2 calendar days" in dn and "1–3 calendar days after purchase" in dn and "Your delivery option and cost are confirmed at checkout." in dn and p.get_by_test_id("cart-delivery-note").locator("input,select,[role=radio]").count() == 0, f"{vw}px delivery explanation, no selector")
+        ok("Express Same-Day Delivery: order before 12:00 PM (Toronto time) for delivery by 8:00 PM the same day." in dn and "Orders placed at or after 12:00 PM (Toronto time) go by Standard Delivery: 1–3 business days." in dn and "calendar days" not in dn and "Your delivery option and cost are confirmed at checkout." in dn and p.get_by_test_id("cart-delivery-note").locator("input,select,[role=radio]").count() == 0, f"{vw}px delivery explanation, no selector")
         # Double click adds once; the confirmation shows and takes focus; the added item is no longer offered.
         first = up.get_by_test_id("upsell-add").first; name = first.inner_text()
         first.dblclick(); p.wait_for_timeout(500)
@@ -115,13 +115,13 @@ with sync_playwright() as pw:
         for _ in range(2):
             p.get_by_test_id("upsell-add").first.focus(); p.keyboard.press("Enter"); p.wait_for_timeout(500)
         cart = json.loads(p.evaluate("localStorage.getItem('em_cart_v1')"))
-        ok(len(cart) == 4 and p.get_by_test_id("cart-upsell").count() == 0 and note.is_visible() and sub(p) == "$109.60", f"{vw}px keyboard adds: all three accessories, upsell gone, confirmation kept, {sub(p)}")
+        ok(len(cart) == 4 and p.get_by_test_id("cart-upsell").count() == 0 and note.is_visible() and sub(p) == "$85.60", f"{vw}px keyboard adds: all three accessories, upsell gone, confirmation kept, {sub(p)}")
         # The skirt is its own line: quantity up, then removed.
         skl = p.locator("li[data-line]", has_text="Red Velvet Christmas Tree Skirt")
         skl.get_by_role("button", name="Increase quantity").click(); p.wait_for_timeout(300)
-        ok(sub(p) == "$119.50", f"{vw}px skirt quantity 2: {sub(p)}")
+        ok(sub(p) == "$95.50", f"{vw}px skirt quantity 2: {sub(p)}")
         skl.get_by_role("button", name="Remove").click(); p.wait_for_timeout(400)
-        ok(sub(p) == "$99.70" and p.get_by_test_id("upsell-add").count() == 1, f"{vw}px skirt removed: {sub(p)}, offered again")
+        ok(sub(p) == "$75.70" and p.get_by_test_id("upsell-add").count() == 1, f"{vw}px skirt removed: {sub(p)}, offered again")
         ok(not p.get_by_test_id("upsell-note").is_visible() or "Red Velvet" not in p.get_by_test_id("upsell-note").inner_text(), f"{vw}px no stale 'added' message for the removed skirt")
         ok(not p.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{vw}px cart: no horizontal overflow")
         if vw in (1440, 390):

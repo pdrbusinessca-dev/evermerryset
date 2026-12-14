@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { business, site } from "@/config/site";
+import { business, site, storageLocation } from "@/config/site";
 import { logo } from "@/config/brand";
 import { Container } from "@/components/ui/container";
 import { CookiePreferencesButton } from "@/components/consent/consent-manager";
@@ -27,6 +27,9 @@ export function SiteFooter() {
               <p className="font-display text-[1.375rem] leading-tight tracking-[-0.01em] text-snow">{site.tagline}</p>
               <p className="mt-2 text-snow/75">
                 {site.market}. Prices in {site.currency}.
+              </p>
+              <p className="mt-1 text-[0.8125rem] text-snow/70" data-testid="footer-storage">
+                {storageLocation.label}: {storageLocation.full}
               </p>
               {business.legalName && <p className="mt-1 text-snow/75">Operated by {business.legalName}</p>}
             </div>

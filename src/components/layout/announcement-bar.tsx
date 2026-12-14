@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 export const ANNOUNCEMENTS = [
   "BEST CHRISTMAS TREE DEALS IN TORONTO",
   "FAST DELIVERY ACROSS TORONTO & GTA",
-  "SAME-DAY EXPRESS AVAILABLE IN ELIGIBLE TORONTO AREAS",
+  "EXPRESS SAME-DAY AVAILABLE IN ELIGIBLE TORONTO AREAS",
 ] as const;
 
 /** Glide speed in px per second: calm enough to read every word as it passes. */

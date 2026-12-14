@@ -7,8 +7,7 @@ import { checkoutEventsBy, metaContentId } from "@/lib/analytics/meta";
 import { applyDiscountCode, setRemoteCart, useCart } from "@/lib/cart";
 import { SAVED_CODE_KEY } from "@/lib/discount";
 import { formatPrice } from "@/lib/format";
-import { outside, toronto } from "@/lib/delivery";
-import { deliveryServices } from "@/config/site";
+import { toronto, afterCutoff, sameDayPromise, standardWindow } from "@/lib/delivery";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { CartLineItems } from "./cart-lines";
 import { CartUpsell } from "./cart-upsell";
@@ -158,15 +157,10 @@ export function CartView({ disclosures }: { disclosures: ReactNode }) {
           <div className="mt-4 rounded-2xl bg-white/55 px-4 py-3 text-sm shadow-[inset_0_0_0_1px_rgb(29_74_58/0.1)]" data-testid="cart-delivery-note">
             <p className="font-semibold text-pine">Delivery</p>
             <ul className="mt-1 flex flex-col gap-1 text-ink">
+              <li>Standard Delivery: {standardWindow}.</li>
               {toronto?.sameDay && (
                 <li>
-                  {toronto.label}: same-day delivery may be available when you order before {deliveryServices.sameDay.cutoffLabel}; later orders are estimated
-                  within {toronto.withinDays} calendar days.
-                </li>
-              )}
-              {outside && !outside.sameDay && (
-                <li>
-                  Surrounding areas: estimated {outside.minDays}–{outside.maxDays} calendar days after purchase.
+                  {sameDayPromise}. {afterCutoff()}.
                 </li>
               )}
             </ul>
