@@ -1,0 +1,728 @@
+diff --git a/docs/ARCHITECTURE.md b/docs/ARCHITECTURE.md
+index add3f13..e3b4fc7 100644
+--- a/docs/ARCHITECTURE.md
++++ b/docs/ARCHITECTURE.md
+@@ -30,7 +30,7 @@ src/
+     api/shopify/webhooks/orders-paid/  Verified Purchase → Conversions API
+   components/
+     ui/          Container/Grid, Button/ButtonLink, Price, QuantityStepper, Missing
+-    layout/      AnnouncementBar, SiteHeader (mobile menu, cart count), SiteFooter, nav-links
++    layout/      AnnouncementBar (glass, three messages, CSS glide, pause button, reduced-motion rotator), SiteHeader (mobile menu, cart count), SiteFooter, nav-links
+     product/     ProductImage, Gallery (zoom), OptionSelector, BuyBox (sticky add to cart), Upsells
+     cart/        CartView (review, update, remove), PurchaseDisclosures
+     consent/     ConsentManager (banner + preferences dialog)
+diff --git a/docs/OWNER_DECISIONS.md b/docs/OWNER_DECISIONS.md
+index 4ab7c28..f9cafc6 100644
+--- a/docs/OWNER_DECISIONS.md
++++ b/docs/OWNER_DECISIONS.md
+@@ -107,7 +107,8 @@ store's own inventory decides whether an item can be bought.
+ - Organization structured data omits the postal address until it is confirmed.
+ 
+ ## Homepage trust row (13 Dec 2026)
+-- The announcement bar was removed from the site.
++- The old announcement bar ("Christmas is here" / "Trees from…") was removed from the site.
++- 13 Dec 2026 (later): a new glass announcement bar was added at the owner's request, with only these three messages: "BEST CHRISTMAS TREE DEALS IN TORONTO", "FAST DELIVERY ACROSS TORONTO & GTA", "SAME-DAY EXPRESS AVAILABLE IN ELIGIBLE TORONTO AREAS" (`src/components/layout/announcement-bar.tsx`). "Best … deals" is a comparative price claim: keep evidence that supports it (see the Competition Act item in LAUNCH_CHECKLIST.md).
+ - The four items under the hero are: Fast & Secure Delivery, Secure Payments, 3 Years of Experience and Happy Customers.
+ - The owner confirmed on 13 Dec 2026 that EverMerry has been in business for **3+ years** and already has **its own satisfied customers**. Keep the evidence on file, for example first-sale date, order history and customer feedback, since these are factual claims.
+ - The row shows no customer counts, ratings or percentages.
+diff --git a/src/app/globals.css b/src/app/globals.css
+index 2e3a968..ab2fe95 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -870,3 +870,313 @@
+     background-color: rgb(255 253 248 / 0.92);
+   }
+ }
++
++/* ---------- Announcement bar: frosted glass on deep forest, Christmas light ---------- */
++.ann {
++  --ann-h: 2.5rem;
++  --ann-ivory: #f7f1e3;
++  --ann-gold: #dcc38e;
++  --ann-gap: clamp(2.25rem, 6.5vw, 6.5rem);
++  position: relative;
++  z-index: 1;
++  height: var(--ann-h);
++  overflow: hidden;
++  isolation: isolate;
++  background: linear-gradient(90deg, #0b1f18, #133629 50%, #0b1f18);
++  color: var(--ann-ivory);
++  contain: layout paint;
++}
++/* Fine champagne line at the base, brightest in the middle. */
++.ann::after {
++  content: "";
++  position: absolute;
++  inset: auto 0 0;
++  height: 1px;
++  background: linear-gradient(90deg, transparent, rgb(220 195 142 / 0.55) 50%, transparent);
++  pointer-events: none;
++}
++@media (max-width: 39.99rem) {
++  .ann {
++    --ann-h: 2.375rem;
++  }
++}
++
++/* Light behind the glass: slow burgundy and champagne glows, and a few motes of gold. */
++.ann-aurora {
++  position: absolute;
++  inset: 0;
++  z-index: -1;
++  pointer-events: none;
++}
++.ann-glow {
++  position: absolute;
++  top: -150%;
++  width: 46%;
++  height: 400%;
++  border-radius: 50%;
++  will-change: transform;
++}
++.ann-glow-burgundy {
++  left: 4%;
++  background: radial-gradient(closest-side, rgb(128 30 50 / 0.62), transparent);
++  animation: ann-drift 26s ease-in-out infinite alternate;
++}
++.ann-glow-gold {
++  left: 52%;
++  background: radial-gradient(closest-side, rgb(214 178 112 / 0.32), transparent);
++  animation: ann-drift 32s ease-in-out -11s infinite alternate-reverse;
++}
++@keyframes ann-drift {
++  from {
++    transform: translate3d(-18%, 0, 0);
++  }
++  to {
++    transform: translate3d(22%, 0, 0);
++  }
++}
++.ann-dust {
++  position: absolute;
++  width: 2px;
++  height: 2px;
++  border-radius: 50%;
++  background: #f3dfb0;
++  box-shadow: 0 0 6px 1px rgb(243 223 176 / 0.55);
++  opacity: 0.15;
++  animation: ann-twinkle 5.6s ease-in-out infinite;
++}
++@keyframes ann-twinkle {
++  0%,
++  100% {
++    opacity: 0.12;
++    transform: scale(0.7);
++  }
++  50% {
++    opacity: 0.85;
++    transform: scale(1.15);
++  }
++}
++
++/* The glass capsule. */
++.ann-glass {
++  position: absolute;
++  inset: 0.3125rem max(0.5rem, env(safe-area-inset-left)) 0.3125rem;
++  display: flex;
++  align-items: center;
++  border-radius: 9999px;
++  overflow: hidden;
++  background: linear-gradient(180deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.03));
++  border: 1px solid rgb(220 195 142 / 0.24);
++  box-shadow:
++    inset 0 1px 0 rgb(255 255 255 / 0.2),
++    inset 0 -1px 0 rgb(0 0 0 / 0.18),
++    0 6px 18px -10px rgb(0 0 0 / 0.6);
++  -webkit-backdrop-filter: blur(14px) saturate(160%);
++  backdrop-filter: blur(14px) saturate(160%);
++}
++@media (min-width: 64rem) {
++  .ann-glass {
++    inset-inline: max(1.5rem, calc((100% - 80rem) / 2));
++  }
++}
++/* A soft band of light that crosses the glass now and then. */
++.ann-sheen {
++  position: absolute;
++  inset: 0;
++  width: 38%;
++  background: linear-gradient(100deg, transparent 20%, rgb(255 246 222 / 0.13) 50%, transparent 80%);
++  transform: translate3d(-110%, 0, 0);
++  animation: ann-sheen 11s cubic-bezier(0.45, 0, 0.25, 1) 2s infinite;
++  pointer-events: none;
++}
++@keyframes ann-sheen {
++  0% {
++    transform: translate3d(-110%, 0, 0);
++  }
++  45%,
++  100% {
++    transform: translate3d(290%, 0, 0);
++  }
++}
++
++/* Messages. */
++.ann-viewport {
++  position: relative;
++  flex: 1;
++  min-width: 0;
++  height: 100%;
++  overflow: hidden;
++  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
++  mask-image: linear-gradient(90deg, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
++}
++.ann-text {
++  font-family: var(--font-ui);
++  font-size: 0.71875rem;
++  font-weight: 600;
++  letter-spacing: 0.16em;
++  line-height: 1;
++  white-space: nowrap;
++  color: var(--ann-ivory);
++  text-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
++}
++@media (max-width: 39.99rem) {
++  .ann-text {
++    font-size: 0.65625rem;
++    letter-spacing: 0.13em;
++  }
++}
++.ann-star {
++  width: 0.5625rem;
++  height: 0.5625rem;
++  flex: none;
++  fill: var(--ann-gold);
++  filter: drop-shadow(0 0 3px rgb(231 199 130 / 0.7));
++  animation: ann-star 4.8s ease-in-out infinite;
++}
++.ann-item:nth-child(2) .ann-star {
++  animation-delay: -1.6s;
++}
++.ann-item:nth-child(3) .ann-star {
++  animation-delay: -3.2s;
++}
++@keyframes ann-star {
++  0%,
++  100% {
++    opacity: 0.55;
++    transform: scale(0.8) rotate(0deg);
++  }
++  50% {
++    opacity: 1;
++    transform: scale(1.08) rotate(45deg);
++  }
++}
++
++/* Glide: two identical halves; moving by exactly one half loops without a seam. */
++.ann-track {
++  display: flex;
++  width: max-content;
++  height: 100%;
++  animation: ann-glide var(--ann-duration, 90s) linear infinite;
++  will-change: transform;
++}
++.ann-half,
++.ann-seq {
++  display: flex;
++  height: 100%;
++}
++.ann-item {
++  display: flex;
++  align-items: center;
++  gap: var(--ann-gap);
++  padding-right: var(--ann-gap);
++}
++@keyframes ann-glide {
++  from {
++    transform: translate3d(0, 0, 0);
++  }
++  to {
++    transform: translate3d(-50%, 0, 0);
++  }
++}
++.ann:hover .ann-track,
++.ann:focus-within .ann-track,
++.ann[data-paused="true"] .ann-track,
++.ann[data-paused="true"] .ann-sheen,
++.ann[data-paused="true"] .ann-glow,
++.ann[data-paused="true"] .ann-dust,
++.ann[data-paused="true"] .ann-star {
++  animation-play-state: paused;
++}
++
++/* Reduced motion: the rotator replaces the glide. */
++.ann-rotator {
++  display: none;
++}
++.ann-slide {
++  position: absolute;
++  inset: 0;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  gap: 0.625rem;
++  padding-inline: 1rem;
++  opacity: 0;
++  transition: opacity 0.6s ease;
++}
++.ann-slide[data-active="true"] {
++  opacity: 1;
++}
++.ann-slide .ann-text {
++  white-space: normal;
++  text-align: center;
++  text-wrap: balance;
++  line-height: 1.35;
++}
++
++/* Pause / play: a 44 x 28px glass pill (26px tall on phones), above WCAG 2.5.8's 24px minimum. */
++.ann-toggle {
++  position: relative;
++  flex: none;
++  display: grid;
++  place-items: center;
++  width: 2.75rem;
++  height: 1.75rem;
++  margin-right: 0.125rem;
++  border-radius: 9999px;
++  color: var(--ann-ivory);
++  background: rgb(255 255 255 / 0.08);
++  box-shadow: inset 0 0 0 1px rgb(220 195 142 / 0.28);
++  transition:
++    background-color 0.25s var(--glass-ease),
++    box-shadow 0.25s var(--glass-ease);
++}
++.ann-toggle svg {
++  width: 0.75rem;
++  height: 0.75rem;
++}
++.ann-toggle:hover {
++  background: rgb(122 34 50 / 0.55);
++  box-shadow: inset 0 0 0 1px rgb(220 195 142 / 0.5);
++}
++.ann-toggle:focus-visible {
++  outline: 2px solid var(--ann-gold);
++  outline-offset: 1px;
++}
++@media (max-width: 39.99rem) {
++  .ann-toggle {
++    height: 1.625rem;
++  }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .ann-marquee,
++  .ann-sheen,
++  .ann-dust {
++    display: none;
++  }
++  .ann-rotator {
++    display: block;
++  }
++  .ann-glow,
++  .ann-star {
++    animation: none;
++  }
++}
++/* Reduced motion on phones: the longest message may need two lines. */
++@media (prefers-reduced-motion: reduce) and (max-width: 39.99rem) {
++  .ann {
++    --ann-h: 3rem;
++  }
++  .ann-glass {
++    border-radius: 1.25rem;
++  }
++}
++@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
++  .ann-glass {
++    background: linear-gradient(180deg, rgb(32 74 58 / 0.95), rgb(20 54 41 / 0.95));
++  }
++}
++/* The still (reduced-motion) message needs no edge fade. */
++.ann-rotator {
++  -webkit-mask-image: none;
++  mask-image: none;
++}
+diff --git a/src/app/layout.tsx b/src/app/layout.tsx
+index a060dd3..3cbe2b1 100644
+--- a/src/app/layout.tsx
++++ b/src/app/layout.tsx
+@@ -3,6 +3,7 @@ import { site } from "@/config/site";
+ import { HOME_DESCRIPTION, HOME_TITLE, pageSeo } from "@/lib/seo";
+ import { commerce, isCheckoutEnabled } from "@/lib/commerce";
+ import { SiteHeader } from "@/components/layout/site-header";
++import { AnnouncementBar } from "@/components/layout/announcement-bar";
+ import { SiteFooter } from "@/components/layout/site-footer";
+ import { CatalogProvider } from "@/components/providers/catalog-provider";
+ import { ConsentManager } from "@/components/consent/consent-manager";
+@@ -36,6 +37,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
+         </a>
+         <MotionProvider>
+         <CatalogProvider products={products} checkoutEnabled={isCheckoutEnabled()}>
++          <AnnouncementBar />
+           <SiteHeader />
+           <main id="main" className="flex-1">
+             {children}
+diff --git a/src/components/layout/announcement-bar.tsx b/src/components/layout/announcement-bar.tsx
+new file mode 100644
+index 0000000..0af1fc4
+--- /dev/null
++++ b/src/components/layout/announcement-bar.tsx
+@@ -0,0 +1,161 @@
++"use client";
++import { useEffect, useRef, useState } from "react";
++
++/**
++ * The only three announcements (owner's brief, 13 Dec 2026). Delivery wording stays within the
++ * published policy: same-day only in eligible Toronto areas, fast delivery elsewhere.
++ */
++export const ANNOUNCEMENTS = [
++  "BEST CHRISTMAS TREE DEALS IN TORONTO",
++  "FAST DELIVERY ACROSS TORONTO & GTA",
++  "SAME-DAY EXPRESS AVAILABLE IN ELIGIBLE TORONTO AREAS",
++] as const;
++
++/** Glide speed in px per second: calm enough to read every word as it passes. */
++const SPEED = 34;
++/** Reduced motion: one message at a time, changed without movement. */
++const ROTATE_MS = 6000;
++
++function Sparkle({ className = "" }: { className?: string }) {
++  return (
++    <svg viewBox="0 0 16 16" aria-hidden className={`ann-star ${className}`}>
++      <path d="M8 0c.5 4.2 1.9 6.9 8 8-6.1 1.1-7.5 3.8-8 8-.5-4.2-1.9-6.9-8-8 6.1-1.1 7.5-3.8 8-8z" />
++    </svg>
++  );
++}
++
++/** One pass of the three messages, each followed by a separator, so copies join seamlessly. */
++function Sequence() {
++  return (
++    <>
++      {ANNOUNCEMENTS.map((text) => (
++        <li key={text} className="ann-item">
++          <span className="ann-text">{text}</span>
++          <Sparkle />
++        </li>
++      ))}
++    </>
++  );
++}
++
++/**
++ * Christmas announcement bar in the site's glass language: a frosted glass capsule on deep
++ * forest, with slow burgundy and champagne light drifting behind it, a soft sheen, a few gold
++ * sparkles, and the three messages gliding past.
++ * - Motion is CSS only (transform and opacity, on the compositor). The glide's duration is set
++ *   from the measured width so the speed is the same on every screen.
++ * - The moving copy is hidden from assistive technology; a plain list carries the three messages once.
++ * - Pauses on hover, on keyboard focus, and with the pause button (WCAG 2.2.2).
++ * - Reduced motion: no glide, drift, sheen or twinkle; one message at a time, swapped every 6 s.
++ * - Fixed height from the first render, so nothing below it shifts.
++ */
++export function AnnouncementBar() {
++  const [paused, setPaused] = useState(false);
++  const [active, setActive] = useState(0);
++  const barRef = useRef<HTMLDivElement>(null);
++  const halfRef = useRef<HTMLDivElement>(null);
++
++  // Constant speed: duration = width of one half of the loop / SPEED.
++  useEffect(() => {
++    const bar = barRef.current;
++    const half = halfRef.current;
++    if (!bar || !half) return;
++    const set = () => bar.style.setProperty("--ann-duration", `${Math.max(20, half.offsetWidth / SPEED).toFixed(1)}s`);
++    set();
++    const ro = new ResizeObserver(set);
++    ro.observe(half);
++    return () => ro.disconnect();
++  }, []);
++
++  // Reduced motion only: step through the messages (no movement).
++  useEffect(() => {
++    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
++    let timer = 0;
++    const start = () => {
++      window.clearInterval(timer);
++      if (mq.matches && !paused) timer = window.setInterval(() => setActive((i) => (i + 1) % ANNOUNCEMENTS.length), ROTATE_MS);
++    };
++    start();
++    mq.addEventListener("change", start);
++    return () => {
++      window.clearInterval(timer);
++      mq.removeEventListener("change", start);
++    };
++  }, [paused]);
++
++  return (
++    <div ref={barRef} className="ann" data-paused={paused ? "true" : "false"} role="region" aria-label="Announcements" data-testid="announcement-bar">
++      <div aria-hidden className="ann-aurora">
++        <span className="ann-glow ann-glow-burgundy" />
++        <span className="ann-glow ann-glow-gold" />
++        <span className="ann-dust" style={{ left: "7%", top: "28%", animationDelay: "0s" }} />
++        <span className="ann-dust" style={{ left: "23%", top: "70%", animationDelay: "-2.2s" }} />
++        <span className="ann-dust" style={{ left: "46%", top: "22%", animationDelay: "-4.1s" }} />
++        <span className="ann-dust" style={{ left: "68%", top: "74%", animationDelay: "-1.3s" }} />
++        <span className="ann-dust" style={{ left: "88%", top: "30%", animationDelay: "-3.4s" }} />
++      </div>
++
++      <div className="ann-glass">
++        <span aria-hidden className="ann-sheen" />
++
++        {/* For assistive technology: the three messages, once. */}
++        <ul className="sr-only">
++          {ANNOUNCEMENTS.map((t) => (
++            <li key={t}>{t.charAt(0) + t.slice(1).toLowerCase()}</li>
++          ))}
++        </ul>
++
++        {/* Gliding loop: two identical halves; the track moves by exactly one half, then repeats. */}
++        <div aria-hidden className="ann-viewport ann-marquee">
++          <div className="ann-track" data-testid="announcement-track">
++            <div ref={halfRef} className="ann-half">
++              <ul className="ann-seq">
++                <Sequence />
++              </ul>
++              <ul className="ann-seq">
++                <Sequence />
++              </ul>
++            </div>
++            <div className="ann-half">
++              <ul className="ann-seq">
++                <Sequence />
++              </ul>
++              <ul className="ann-seq">
++                <Sequence />
++              </ul>
++            </div>
++          </div>
++        </div>
++
++        {/* Reduced motion: one message at a time. */}
++        <div aria-hidden className="ann-viewport ann-rotator" data-testid="announcement-rotator">
++          {ANNOUNCEMENTS.map((t, i) => (
++            <p key={t} className="ann-slide" data-active={i === active ? "true" : "false"}>
++              <Sparkle className="ann-star-lead" />
++              <span className="ann-text">{t}</span>
++            </p>
++          ))}
++        </div>
++
++        <button
++          type="button"
++          className="ann-toggle"
++          onClick={() => setPaused((p) => !p)}
++          aria-label={paused ? "Play announcements" : "Pause announcements"}
++          data-testid="announcement-toggle"
++        >
++          {paused ? (
++            <svg viewBox="0 0 12 12" aria-hidden>
++              <path d="M3.5 2.2v7.6L9.8 6z" fill="currentColor" />
++            </svg>
++          ) : (
++            <svg viewBox="0 0 12 12" aria-hidden>
++              <rect x="3" y="2.4" width="2" height="7.2" rx=".9" fill="currentColor" />
++              <rect x="7" y="2.4" width="2" height="7.2" rx=".9" fill="currentColor" />
++            </svg>
++          )}
++        </button>
++      </div>
++    </div>
++  );
++}
+diff --git a/tests/announcement_check.py b/tests/announcement_check.py
+new file mode 100644
+index 0000000..1965d4a
+--- /dev/null
++++ b/tests/announcement_check.py
+@@ -0,0 +1,154 @@
++# Announcement bar: content, seamless loop, speed, no layout shift/overflow, pause, reduced motion, header intact.
++# Run against `next start -p 3100`.
++from playwright.sync_api import sync_playwright
++from PIL import Image, ImageChops
++import io, re, urllib.request
++B = "http://127.0.0.1:3100"; res = []
++def ok(c, m): res.append(("PASS " if c else "FAIL ") + m)
++INIT = "if (window===window.top) localStorage.setItem('em_consent_v1', JSON.stringify({analytics:false,advertising:false,decidedAt:'test'}))"
++MSGS = ["BEST CHRISTMAS TREE DEALS IN TORONTO", "FAST DELIVERY ACROSS TORONTO & GTA", "SAME-DAY EXPRESS AVAILABLE IN ELIGIBLE TORONTO AREAS"]
++WIDTHS = ((1440, 900), (1024, 768), (768, 1024), (430, 932), (390, 844), (375, 812))
++PAGES = ["/", "/delivery", "/faq", "/contact", "/cart", "/policies/shipping"]
++
++# Server HTML: the bar is rendered before hydration (no shift), once, before the header.
++html = urllib.request.urlopen(B + "/").read().decode()
++ok(html.count('data-testid="announcement-bar"') == 1 and html.index('data-testid="announcement-bar"') < html.index("site-header"), "server HTML: one bar, before the header")
++ok("BRING THE MAGIC OF CHRISTMAS HOME" not in html.split('data-testid="announcement-bar"')[1].split("site-header")[0].upper(), "bar has no 'Bring the Magic of Christmas Home'")
++
++# Contrast: ivory text on the bar's lightest backdrop (forest + glass highlight).
++def lum(h):
++    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
++    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
++    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
++
++def shot(loc):
++    return Image.open(io.BytesIO(loc.screenshot(animations="allow"))).convert("RGB")
++
++with sync_playwright() as pw:
++    b = pw.chromium.launch()
++    for vw, vh in WIDTHS:
++        ctx = b.new_context(viewport={"width": vw, "height": vh}, has_touch=vw < 1024); ctx.add_init_script(INIT)
++        ctx.add_init_script("window.__cls=0;new PerformanceObserver(l=>{for(const e of l.getEntries()) if(!e.hadRecentInput) window.__cls+=e.value}).observe({type:'layout-shift',buffered:true})")
++        p = ctx.new_page(); errs = []; p.on("pageerror", lambda e: errs.append(str(e)))
++        for path in PAGES:
++            p.goto(B + path, wait_until="networkidle")
++            ok(p.get_by_test_id("announcement-bar").count() == 1, f"{vw}px {path}: exactly one announcement bar")
++            ok(not p.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{vw}px {path}: no horizontal overflow")
++        p.goto(B + "/", wait_until="networkidle"); p.wait_for_timeout(1500)
++        bar = p.get_by_test_id("announcement-bar"); bb = bar.bounding_box()
++        ok(bb["y"] == 0 and bb["width"] == vw and bb["height"] == (40 if vw >= 640 else 38), f"{vw}px bar at the top, full width, {bb['height']}px")
++        ok(p.evaluate("window.__cls") < 0.01, f"{vw}px no layout shift on load (CLS {p.evaluate('window.__cls'):.4f})")
++        # Content: the three messages once for assistive tech; every visual copy is the same three, in order.
++        ok([t.strip().upper() for t in bar.locator("ul.sr-only li").all_inner_texts()] == MSGS, f"{vw}px screen readers get the three messages once")
++        seqs = p.evaluate("[...document.querySelectorAll('.ann-seq')].map(u=>[...u.querySelectorAll('.ann-text')].map(s=>s.textContent))")
++        ok(len(seqs) == 4 and all(s == MSGS for s in seqs), f"{vw}px every loop copy is exactly the three messages ({len(seqs)} copies)")
++        ok(p.evaluate("document.querySelector('.ann-marquee').getAttribute('aria-hidden')") == "true", f"{vw}px moving copies hidden from assistive tech")
++        # Seamless loop: halves identical in width; one frame before the loop ends looks like the start.
++        halves = p.evaluate("[...document.querySelectorAll('.ann-half')].map(h=>h.getBoundingClientRect().width)")
++        tw = p.evaluate("document.querySelector('.ann-track').getBoundingClientRect().width")
++        ok(abs(halves[0] - halves[1]) < 0.01 and abs(tw - 2 * halves[0]) < 0.5 and halves[0] >= vw, f"{vw}px halves equal ({halves[0]:.1f}px, ≥ viewport), track = two halves")
++        dur = float(p.evaluate("getComputedStyle(document.querySelector('.ann-track')).animationDuration").rstrip("s"))
++        ok(abs(halves[0] / dur - 34) < 0.6, f"{vw}px constant speed {halves[0] / dur:.1f}px/s over a {dur:.0f}s loop")
++        vp = bar.locator(".ann-marquee")
++        def at(t):
++            p.evaluate(f"""document.querySelector('.ann').getAnimations({{subtree:true}}).forEach(a=>{{a.pause(); a.currentTime = a.effect.target.classList.contains('ann-track') ? {t} : 0}})""")
++            p.wait_for_timeout(100); return shot(vp)
++        diff = lambda a, c: sum(ImageChops.difference(a, c).convert("L").histogram()[40:])
++        F = 1000 / 60  # one frame
++        wrap = diff(at(dur * 1000 - F), at(0))              # last frame of a loop -> first frame of the next
++        normal = max(diff(at(t), at(t + F)) for t in (dur * 210, dur * 470, dur * 730))  # ordinary consecutive frames
++        ok(wrap <= normal * 1.5 + 50, f"{vw}px loop point looks like any other frame (changed px {wrap} vs {normal} between ordinary frames)")
++        # Geometry of the wrap: at the end, the second copy sits exactly where the first one started.
++        pos = lambda: p.evaluate("[...document.querySelectorAll('.ann-marquee .ann-text')].map(s=>s.getBoundingClientRect().left)")
++        at(0); x0 = pos(); at(dur * 1000 - 1); x1 = pos(); n = len(x0) // 2
++        drift = max(abs(x1[n + i] - (x0[i] - 34 * 0.001)) for i in range(n))
++        ok(drift < 0.2, f"{vw}px seam: second half lands on the first half's start (max error {drift:.3f}px)")
++        # No message readable twice at once (sampled over a full loop), up to 1440px.
++        if vw <= 1440:
++            dup = 0
++            for k in range(24):
++                p.evaluate(f"document.querySelector('.ann-track').getAnimations().forEach(a=>{{a.currentTime = {dur * 1000 * k / 24}}})")
++                seen = p.evaluate("""(()=>{const v=document.querySelector('.ann-marquee').getBoundingClientRect();
++                    return [...document.querySelectorAll('.ann-marquee .ann-text')].filter(s=>{const r=s.getBoundingClientRect(); return r.left>=v.left+48 && r.right<=v.right-48}).map(s=>s.textContent)})()""")
++                dup += len(seen) != len(set(seen))
++            ok(dup == 0, f"{vw}px no message fully readable twice at the same time (24 samples)")
++        # Motion stays on the compositor: transform and opacity only.
++        props = p.evaluate("""[...new Set(document.querySelector('.ann').getAnimations({subtree:true}).flatMap(a=>a.effect.getKeyframes().flatMap(k=>Object.keys(k))))]""")
++        ok(set(props) <= {"offset", "easing", "composite", "computedOffset", "transform", "opacity"}, f"{vw}px bar animates transform/opacity only {sorted(props)}")
++        p.evaluate("document.querySelector('.ann').getAnimations({subtree:true}).forEach(a=>a.play())")
++        # Contrast from real pixels: hide the text and sparkles, find the brightest backdrop over the glows' whole drift.
++        if vw in (1440, 390):
++            rows = p.evaluate("(()=>{const v=document.querySelector('.ann-marquee').getBoundingClientRect(), t=document.querySelector('.ann-marquee .ann-text').getBoundingClientRect(); return [Math.floor(t.top-v.top), Math.ceil(t.bottom-v.top)]})()")
++            p.add_style_tag(content=".ann-text,.ann-star{visibility:hidden!important}")
++            peak = 0.0
++            for frac in (0, 0.25, 0.5, 0.75, 1):
++                p.evaluate(f"document.querySelector('.ann').getAnimations({{subtree:true}}).forEach(a=>{{a.pause(); const d=a.effect.getComputedTiming().duration; a.currentTime = d*{frac}}})")
++                p.wait_for_timeout(80)
++                img = shot(bar.locator(".ann-viewport.ann-marquee"))
++                img = img.crop((0, rows[0], img.width, min(img.height, rows[1] + 1)))  # only where text sits
++                for px in img.getdata():
++                    L = lum("%02x%02x%02x" % px)
++                    if L > peak: peak = L
++            ratio = (lum("f7f1e3") + 0.05) / (peak + 0.05)
++            ok(ratio >= 4.5, f"{vw}px ivory text vs the brightest pixel behind it, over the glows' full drift: {ratio:.1f}:1")
++            p.reload(wait_until="networkidle"); p.wait_for_timeout(800)
++            bar = p.get_by_test_id("announcement-bar")
++        # Pause: button, keyboard, label, and the 44px touch target.
++        btn = bar.get_by_role("button", name="Pause announcements")
++        ok(btn.count() == 1, f"{vw}px pause button")
++        bx = btn.bounding_box()
++        ok(bx["width"] >= 44 and bx["height"] >= 24, f"{vw}px pause control {bx['width']:.0f}x{bx['height']:.0f}px")
++        p.mouse.click(bx["x"] + 4, bx["y"] + bx["height"] / 2) if vw >= 1024 else p.touchscreen.tap(bx["x"] + 4, bx["y"] + bx["height"] / 2)
++        p.wait_for_timeout(200)
++        ok(bar.get_attribute("data-paused") == "true" and p.evaluate("getComputedStyle(document.querySelector('.ann-track')).animationPlayState") == "paused", f"{vw}px a tap near the pill's edge pauses")
++        play = bar.get_by_role("button", name="Play announcements"); play.focus(); p.keyboard.press("Enter"); p.wait_for_timeout(200)
++        ok(bar.get_attribute("data-paused") == "false" and p.evaluate("getComputedStyle(document.activeElement).outlineStyle") != "none", f"{vw}px Enter resumes; visible focus ring")
++        p.keyboard.press("Tab"); p.wait_for_timeout(100)
++        # Header still works: sticky at the top after scrolling, bar scrolled away, navigation intact.
++        p.evaluate("scrollTo(0, 900)"); p.wait_for_timeout(400)
++        hdr = p.locator("header.site-header").bounding_box()
++        ok(bar.bounding_box()["y"] < -30 and -1 <= hdr["y"] <= 1, f"{vw}px after scrolling: bar gone, header pinned at the top")
++        p.evaluate("scrollTo(0, 0)"); p.wait_for_timeout(300)
++        if vw < 768:
++            p.locator("header").get_by_role("button", name=re.compile("Menu", re.I)).click(); p.wait_for_timeout(300)
++            link = p.locator("#mobile-menu a", has_text="FAQ")
++            ok(link.is_visible(), f"{vw}px mobile menu opens below the bar")
++            link.click()
++        else:
++            p.locator("header nav[aria-label=Main] a", has_text="FAQ").click()
++        p.wait_for_timeout(1200)
++        ok("faq" in p.url, f"{vw}px navigation works with the bar in place ({p.url.replace(B, '')})")
++        if vw in (1440, 390):
++            p.goto(B + "/delivery", wait_until="networkidle"); p.wait_for_timeout(1200)
++            p.screenshot(path=f"tests/screenshots/announcement-{vw}.png", clip={"x": 0, "y": 0, "width": vw, "height": 130})
++        ok(not errs, f"{vw}px no page errors {errs[:1]}")
++        ctx.close()
++
++    # Reduced motion: nothing moves; one message at a time, swapped on a timer, pausable.
++    for vw, vh in ((1440, 900), (375, 812)):
++        ctx = b.new_context(viewport={"width": vw, "height": vh}, reduced_motion="reduce"); ctx.add_init_script(INIT)
++        p = ctx.new_page(); p.clock.install(); p.goto(B + "/", wait_until="networkidle")
++        bar = p.get_by_test_id("announcement-bar")
++        ok(not p.locator(".ann-marquee").is_visible() and p.locator(".ann-rotator").is_visible(), f"{vw}px reduced motion: glide replaced by a still message")
++        running = p.evaluate("document.querySelector('.ann').getAnimations({subtree:true}).filter(a=>a.playState==='running' && a.effect.getComputedTiming().duration > 1).length")
++        ok(running == 0, f"{vw}px reduced motion: no running animation in the bar ({running})")
++        vis = lambda: [s.inner_text().strip() for s in p.locator(".ann-slide").all() if float(s.evaluate("e=>getComputedStyle(e).opacity")) > 0.5]
++        first = vis(); p.clock.run_for(6100); p.wait_for_timeout(100); second = vis()
++        ok(first == [MSGS[0]] and second == [MSGS[1]], f"{vw}px one message at a time, next after 6s: {first} → {second}")
++        bar.get_by_role("button", name="Pause announcements").click(); p.clock.run_for(13000); p.wait_for_timeout(100)
++        ok(vis() == [MSGS[1]], f"{vw}px paused: the message stays")
++        for i in range(3):
++            fits = p.evaluate(f"(()=>{{const s=document.querySelectorAll('.ann-slide .ann-text')[{i}], g=document.querySelector('.ann-rotator').getBoundingClientRect(), r=s.getBoundingClientRect(); return r.left>=g.left-0.5 && r.right<=g.right+0.5 && r.top>=g.top-0.5 && r.bottom<=g.bottom+0.5}})()")
++            ok(fits, f"{vw}px reduced motion: message {i + 1} fits inside the bar")
++        if vw == 375:
++            bar.get_by_role("button", name="Play announcements").click(); p.clock.run_for(12100); p.wait_for_timeout(100)
++            p.screenshot(path="tests/screenshots/announcement-375-reduced.png", clip={"x": 0, "y": 0, "width": 375, "height": 110})
++        ok(not p.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{vw}px reduced motion: no horizontal overflow")
++        ctx.close()
++
++    # Smoothness: frame rate while the bar animates (headless, software rendering).
++    ctx = b.new_context(viewport={"width": 1440, "height": 900}); ctx.add_init_script(INIT); p = ctx.new_page(); p.goto(B + "/", wait_until="networkidle")
++    fps = p.evaluate("new Promise(r=>{let n=0;const t0=performance.now();const f=()=>{n++; performance.now()-t0<2000?requestAnimationFrame(f):r(n/2)};requestAnimationFrame(f)})")
++    ok(fps >= 50, f"steady frame rate while animating: {fps:.0f} fps")
++    ctx.close(); b.close()
++print("\n".join(res)); print(sum(r.startswith("FAIL") for r in res), "failures")
+diff --git a/tests/e2e.py b/tests/e2e.py
+index 8f302f4..0bc5a70 100644
+--- a/tests/e2e.py
++++ b/tests/e2e.py
+@@ -387,8 +387,9 @@ with sync_playwright() as p:
+         cp, cerr = new_page(browser, vw)
+         cp.goto(BASE + "/", wait_until="networkidle")
+         body_txt = cp.locator("body").inner_text()
+-        check("Christmas is here" not in body_txt and "Trees from $67.90" not in body_txt and cp.locator("header").first.bounding_box()["y"] <= 0.5,
+-              f"{vw}px no announcement bar; the header starts at the very top")
++        _ab = cp.get_by_test_id("announcement-bar").bounding_box()
++        check("Christmas is here" not in body_txt and "Trees from $67.90" not in body_txt and abs(cp.locator("header").first.bounding_box()["y"] - (_ab["y"] + _ab["height"])) <= 0.5,
++              f"{vw}px old announcement wording gone; the header starts right under the new bar")
+         cp.evaluate("document.querySelector('#offer').scrollIntoView()")
+         offer = cp.locator("#offer")
+         price = cp.locator("#offer-price")
+diff --git a/tests/trust_check.py b/tests/trust_check.py
+index f374aba..8c04da0 100644
+--- a/tests/trust_check.py
++++ b/tests/trust_check.py
+@@ -1,4 +1,4 @@
+-# Trust row and announcement-bar removal checks (run against `next start -p 3100`): python3 tests/trust_check.py
++# Trust row checks; the old announcement bar's wording stays gone (new bar: tests/announcement_check.py) (run against `next start -p 3100`): python3 tests/trust_check.py
+ from playwright.sync_api import sync_playwright
+ B="http://127.0.0.1:3100/"; res=[]
+ def ok(c,m): res.append(("PASS " if c else "FAIL ")+m)
+@@ -11,7 +11,8 @@ with sync_playwright() as pw:
+         p.goto(B,wait_until="networkidle"); p.wait_for_timeout(400)
+         body=p.locator("body").inner_text()
+         hdr=p.locator("header").first.bounding_box()
+-        ok("Christmas is here" not in body and "Trees from" not in body and hdr["y"]<=0.5, f"{vw}px no announcement bar; header at top (y={hdr['y']:.0f})")
++        ann=p.get_by_test_id("announcement-bar"); ab=ann.bounding_box()
++        ok("Christmas is here" not in body and "Trees from" not in body and ann.count()==1 and abs(hdr["y"]-(ab["y"]+ab["height"]))<=0.5, f"{vw}px old bar wording gone; one new announcement bar, header directly under it (y={hdr['y']:.0f})")
+         first=p.evaluate("(()=>{const b=document.body.children; return [...b].filter(e=>getComputedStyle(e).display!=='none' && e.getBoundingClientRect().height>0).map(e=>e.tagName+(e.id?'#'+e.id:'')).slice(0,3)})()")
+         items=p.get_by_test_id("trust-item"); boxes=[items.nth(i).bounding_box() for i in range(items.count())]
+         icons=[items.nth(i).locator("svg").bounding_box() for i in range(items.count())]

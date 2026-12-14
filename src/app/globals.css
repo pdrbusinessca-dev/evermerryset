@@ -1,0 +1,1182 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bodoni-moda/opsz.css";
+@import "@fontsource-variable/manrope";
+
+
+
+/*
+ * EverMerry design tokens — "Evergreen night".
+ * Scenes alternate between evergreen night (immersive, emotional) and snow
+ * (informational, purchase). Candlelight lives only inside imagery and small
+ * highlights; holly red is reserved for purchase actions.
+ */
+@theme {
+  --color-night: #0e241d;
+  --color-night-2: #143128;
+  --color-pine: #1d4a3a;
+  --color-snow: #faf9f5; /* primary background */
+  --color-ivory: #f7f7f2; /* secondary background */
+  --color-paper: #ffffff; /* plain white: the full-screen photo viewer and small controls only */
+  --color-surface: #fffdf8; /* pearl card surface on the cream page */
+  --color-page: #faf9f5; /* the one page background (same as snow) */
+  --color-frost: #e6ece8;
+  --color-line: #c9d6cf;
+  --color-mist: #a9bdb3;
+  --color-muted: #4b5e56;
+  --color-ink: #0e241d;
+  --color-candle: #e7b24e;
+  --color-holly: #b3122b;
+  --color-holly-dark: #8e0e22;
+
+  /* One functional font site-wide (Manrope). Bodoni Moda is kept only for the footer wordmark. */
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Purchase interface: Manrope (400 body, 500 prices and labels, 600 names, 700 primary action) */
+  --font-ui: var(--font-sans); /* alias: Manrope is defined once, in --font-sans */
+  --font-display: "Bodoni Moda Variable", "Didot", "Bodoni 72", Georgia, serif;
+
+  /* Type scale (ratio ~1.333, perfect fourth) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-3xl: 2.666rem;
+  --text-4xl: 3.555rem;
+  --text-display: clamp(2.6rem, 8.4vw, 6.4rem);
+
+  --radius-control: 0.375rem;
+  --radius-media: 0.75rem;
+  --container-site: 80rem;
+
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--color-snow);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-candle);
+    outline-offset: 3px;
+  }
+  .bg-snow :focus-visible,
+  .bg-paper :focus-visible {
+    outline-color: var(--color-holly);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Display serif (Bodoni Moda): reserved for the footer wordmark. Never use it on product information. */
+  .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  /* Primary purchase button: a slow light sweep on hover, press feedback. */
+  .btn-sheen {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .btn-sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.22) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.9s var(--ease-cinematic);
+  }
+  .btn-sheen:hover::after {
+    transform: translateX(120%);
+  }
+  .btn-sheen:active {
+    transform: scale(0.985);
+  }
+}
+
+/*
+ * Hero banner artwork (owner-supplied, 10 Dec 2026; the files are untouched).
+ * Below 48rem the vertical banner (1086 × 1448), from 48rem the wide banner
+ * (1672 × 941), each at its native ratio: no crop, no stretch, no layout shift.
+ * Neither file has a site header drawn in; the real glass navigation floats above.
+ */
+.hero-art {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 941 / 1672;
+}
+.hero-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Transparent, labelled link exactly over the CTA drawn in the artwork. */
+.hero-hit {
+  z-index: 2;
+  position: absolute;
+  /* Centred on the drawn button; never shorter than a 44px touch target. */
+  left: var(--m-l);
+  top: calc(var(--m-t) + var(--m-h) / 2);
+  width: var(--m-w);
+  height: max(44px, var(--m-h));
+  transform: translateY(-50%);
+  border-radius: 999px;
+  transition: background-color 0.2s;
+}
+.hero-hit:hover {
+  background-color: rgb(255 255 255 / 0.1);
+}
+.hero-hit:focus-visible {
+  outline: 3px solid var(--color-candle);
+  outline-offset: 3px;
+}
+
+/* Hero → page: the banner's warm floor fades into the page cream (#faf9f5)
+   over its last few percent, always below the delivery information (which
+   ends at 91.1% of the mobile banner's height and 87.8% of the desktop one's).
+   Smoothstep-eased stops avoid banding. */
+.hero-dissolve {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 92.5%, rgb(250 249 245 / 0.000) 92.50%, rgb(250 249 245 / 0.028) 93.25%, rgb(250 249 245 / 0.104) 94.00%, rgb(250 249 245 / 0.216) 94.75%, rgb(250 249 245 / 0.352) 95.50%, rgb(250 249 245 / 0.500) 96.25%, rgb(250 249 245 / 0.648) 97.00%, rgb(250 249 245 / 0.784) 97.75%, rgb(250 249 245 / 0.896) 98.50%, rgb(250 249 245 / 0.972) 99.25%, rgb(250 249 245 / 1.000) 100.00%);
+}
+@media (min-width: 48rem) {
+  .hero-art {
+    aspect-ratio: 1671 / 941;
+  }
+  .hero-hit {
+    left: var(--d-l);
+    top: calc(var(--d-t) + var(--d-h) / 2);
+    width: var(--d-w);
+    height: max(44px, var(--d-h));
+    border-radius: 999px;
+  }
+  .hero-dissolve {
+    background: linear-gradient(to bottom, transparent 93.5%, rgb(250 249 245 / 0.000) 93.50%, rgb(250 249 245 / 0.028) 94.15%, rgb(250 249 245 / 0.104) 94.80%, rgb(250 249 245 / 0.216) 95.45%, rgb(250 249 245 / 0.352) 96.10%, rgb(250 249 245 / 0.500) 96.75%, rgb(250 249 245 / 0.648) 97.40%, rgb(250 249 245 / 0.784) 98.05%, rgb(250 249 245 / 0.896) 98.70%, rgb(250 249 245 / 0.972) 99.35%, rgb(250 249 245 / 1.000) 100.00%);
+  }
+}
+.after-hero {
+  position: relative;
+}
+
+/* Desktop (1024px+): the floating header capsule gets its own strip of page
+   cream above the artwork instead of covering the logo drawn at its top
+   centre. The artwork's top edge fades softly into that strip (above the
+   logo, which starts at 4.5% of the banner's height). */
+@media (min-width: 64rem) {
+  .hero-art-section {
+    padding-top: 4.5rem;
+  }
+  .hero-art::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgb(250 249 245 / 1) 0%, rgb(250 249 245 / 0.648) 1.2%, rgb(250 249 245 / 0.352) 2%, rgb(250 249 245 / 0.104) 2.8%, transparent 3.5%);
+  }
+}
+
+/* Header logo while the hero artwork's own logo is on screen. */
+.hdr-logo {
+  transition:
+    opacity 0.3s var(--glass-ease),
+    visibility 0.3s;
+}
+.site-header[data-hero-logo="visible"] .hdr-logo {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hdr-logo {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Liquid glass material
+   One material, tuned per surroundings:
+   - .glass        on cream / white: whiter, a defined hairline and a soft
+                   shadow, so it never reads as invisible white-on-white.
+   - .glass-dark   on the forest-green hero and footer: light translucent
+                   film with a brighter top highlight.
+   - .glass-red    the Christmas-red purchase material (opaque enough for
+                   strong white text, lit from above).
+   - .glass-pine   the selected state: forest green, gold rim light.
+   Browsers without backdrop-filter get more opaque fills instead.
+   ========================================================================== */
+:root {
+  --glass-blur: 22px;
+  --glass-saturate: 170%;
+  --glass-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --glass-light-fill: rgb(255 255 255 / 0.58);
+  --glass-light-fill-hover: rgb(255 255 255 / 0.78);
+  --glass-light-edge: rgb(29 74 58 / 0.13);
+  --glass-light-glint: rgb(255 255 255 / 0.95);
+  --glass-light-shade: 0 1px 1px rgb(14 36 29 / 0.04), 0 10px 28px -14px rgb(14 36 29 / 0.22);
+  --glass-dark-fill: rgb(255 255 255 / 0.1);
+  --glass-dark-fill-hover: rgb(255 255 255 / 0.18);
+  --glass-dark-edge: rgb(255 255 255 / 0.24);
+  --glass-dark-glint: rgb(255 255 255 / 0.38);
+  --glass-dark-shade: 0 12px 32px -14px rgb(0 0 0 / 0.45);
+}
+
+@layer components {
+  .glass,
+  .glass-dark {
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    transition:
+      background-color 0.3s var(--glass-ease),
+      border-color 0.3s var(--glass-ease),
+      box-shadow 0.3s var(--glass-ease),
+      color 0.3s var(--glass-ease),
+      transform 0.25s var(--glass-ease);
+  }
+  .glass {
+    background-color: var(--glass-light-fill);
+    /* a faint sheen across the top half: light catching the glass */
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 55%);
+    border: 1px solid var(--glass-light-edge);
+    box-shadow:
+      inset 0 1px 0 var(--glass-light-glint),
+      inset 0 -1px 0 rgb(14 36 29 / 0.03),
+      var(--glass-light-shade);
+  }
+  .glass-dark {
+    background-color: var(--glass-dark-fill);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0) 60%);
+    border: 1px solid var(--glass-dark-edge);
+    box-shadow:
+      inset 0 1px 0 var(--glass-dark-glint),
+      inset 0 -1px 0 rgb(0 0 0 / 0.12),
+      var(--glass-dark-shade);
+  }
+  /* Hover light for interactive glass */
+  .glass-hover:hover {
+    background-color: var(--glass-light-fill-hover);
+  }
+  .glass-dark.glass-hover:hover {
+    background-color: var(--glass-dark-fill-hover);
+  }
+
+  .glass-red {
+    position: relative;
+    isolation: isolate;
+    color: var(--color-paper);
+    background-color: var(--color-holly);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.2) 0%, rgb(255 255 255 / 0.04) 48%, rgb(0 0 0 / 0.08) 100%);
+    border: 1px solid rgb(120 8 25 / 0.55);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.38),
+      inset 0 -1px 0 rgb(0 0 0 / 0.18),
+      0 10px 24px -10px rgb(179 18 43 / 0.55);
+    transition:
+      background-color 0.25s var(--glass-ease),
+      box-shadow 0.25s var(--glass-ease),
+      transform 0.2s var(--glass-ease);
+  }
+  .glass-red:hover:not(:disabled) {
+    background-color: #c4162f;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      inset 0 -1px 0 rgb(0 0 0 / 0.18),
+      0 14px 30px -10px rgb(179 18 43 / 0.6);
+    transform: translateY(-1px);
+  }
+  .glass-red:active:not(:disabled) {
+    background-color: var(--color-holly-dark);
+    transform: translateY(0) scale(0.985);
+    box-shadow:
+      inset 0 2px 6px rgb(0 0 0 / 0.25),
+      0 6px 14px -8px rgb(179 18 43 / 0.5);
+  }
+  .glass-red:disabled {
+    background-color: var(--color-line);
+    background-image: none;
+    border-color: var(--color-line);
+    color: var(--color-muted);
+    box-shadow: none;
+  }
+
+  .glass-pine {
+    color: var(--color-paper);
+    background-color: var(--color-pine);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 55%);
+    border: 1px solid rgb(231 178 78 / 0.55);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      0 0 0 3px rgb(231 178 78 / 0.16),
+      0 10px 22px -12px rgb(14 36 29 / 0.55);
+  }
+
+  /* Pressed feel for any glass control */
+  .glass-press:active {
+    transform: scale(0.98);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-light-fill: rgb(255 255 255 / 0.92);
+    --glass-light-fill-hover: rgb(255 255 255 / 1);
+    --glass-dark-fill: rgb(20 49 40 / 0.9);
+    --glass-dark-fill-hover: rgb(29 74 58 / 0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass,
+  .glass-dark,
+  .glass-red {
+    transition: none;
+  }
+  .glass-red:hover:not(:disabled),
+  .glass-press:active,
+  .glass-red:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Desktop: the floating pill leaves the page's top clear except over the hero. */
+@media (min-width: 64rem) {
+  #main:not(:has(> .hero-art-section:first-child)) {
+    padding-top: 4.5rem;
+  }
+}
+
+/* Header glass: tone set from what is behind it (see site-header.tsx). */
+.hdr-surface {
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.45s var(--glass-ease),
+    border-color 0.45s var(--glass-ease),
+    box-shadow 0.45s var(--glass-ease);
+}
+/* Over the dark hero / footer: a clear light film. */
+.site-header[data-tone="dark"] .hdr-surface {
+  background-color: rgb(255 255 255 / 0.08);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0) 70%);
+  border-color: rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+/* Over cream: smoked forest glass, so the light logo and text stay readable. */
+.site-header[data-tone="light"] .hdr-surface {
+  background-color: rgb(14 36 29 / 0.74);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 70%);
+  border-color: rgb(255 255 255 / 0.12);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 14px 34px -16px rgb(14 36 29 / 0.55);
+}
+.site-header[data-tone="light"][data-scrolled="true"] .hdr-surface {
+  background-color: rgb(14 36 29 / 0.8);
+}
+@media (min-width: 64rem) {
+  .hdr-surface {
+    border: 1px solid transparent;
+  }
+  .site-header[data-tone="dark"] .hdr-surface {
+    background-color: rgb(255 255 255 / 0.1);
+    border-color: rgb(255 255 255 / 0.24);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      inset 0 -1px 0 rgb(0 0 0 / 0.1),
+      0 18px 40px -18px rgb(0 0 0 / 0.55);
+  }
+  .site-header[data-tone="dark"][data-scrolled="true"] .hdr-surface {
+    background-color: rgb(14 36 29 / 0.32);
+  }
+}
+.hdr-link,
+.hdr-chip {
+  transition:
+    background-color 0.25s var(--glass-ease),
+    color 0.25s var(--glass-ease),
+    transform 0.2s var(--glass-ease);
+}
+.hdr-link:hover,
+.hdr-chip:hover {
+  background-color: rgb(255 255 255 / 0.12);
+}
+.hdr-chip:active {
+  transform: scale(0.97);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header[data-tone] .hdr-surface {
+    background-color: rgb(14 36 29 / 0.94);
+  }
+}
+
+/* Hero → product: the banner stays still; the product columns rise in as
+   they enter the viewport, a short fade with a slight upward drift. Driven by
+   scroll position in CSS (no JS, no scroll listeners), so it stops and
+   reverses with the scroll; transform and opacity only, so nothing shifts.
+   Browsers without scroll-driven animations, and reduced motion, show the
+   content as it is. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise-in {
+      animation: rise-in cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    .rise-in-late {
+      animation-range: entry 8% entry 70%;
+    }
+  }
+}
+
+/* ── Accessory upsells: floating glass bubbles ─────────────────────────────
+   The four cards breathe together as one group (shared 3.6s rhythm, small
+   phase offsets per card). The float lives on the <li>; hover and press live
+   on the card, so the two transforms never fight. Transform-only animation:
+   no layout shift, no scroll listeners. Off for reduced motion. */
+.float-item {
+  position: relative;
+  z-index: 0;
+}
+.float-item:hover,
+.float-item:focus-within {
+  z-index: 2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .float-item {
+    animation: em-float 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    animation-delay: calc(var(--i, 0) * -0.42s);
+  }
+  .float-item:hover,
+  .float-item:focus-within {
+    animation-play-state: paused;
+  }
+}
+@keyframes em-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0) scale(1.012);
+  }
+}
+@media (max-width: 47.99rem) and (prefers-reduced-motion: no-preference) {
+  .float-item {
+    animation-name: em-float-sm;
+  }
+}
+@keyframes em-float-sm {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0) scale(1.006);
+  }
+}
+.acc-bubble {
+  border-color: rgb(255 255 255 / 0.78);
+  /* Soft inner reflection along the top edge, like light on a glass bubble. */
+  background-image: radial-gradient(120% 90% at 18% 0%, rgb(255 255 255 / 0.55), transparent 58%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 rgb(255 255 255 / 0.35),
+    0 0 0 1px rgb(231 178 78 / 0.08),
+    0 10px 24px -16px rgb(14 36 29 / 0.32);
+  transform: translateZ(0);
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.3s;
+}
+@media (hover: hover) {
+  .acc-bubble:hover {
+    transform: translate3d(0, -3px, 0) scale(1.035);
+    border-color: rgb(255 255 255 / 0.98);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 -1px 0 rgb(255 255 255 / 0.5),
+      0 0 0 1px rgb(231 178 78 / 0.2),
+      0 22px 40px -18px rgb(14 36 29 / 0.45);
+  }
+}
+.acc-bubble:active {
+  transform: scale(0.985);
+  transition-duration: 0.12s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .acc-bubble,
+  .acc-bubble:hover,
+  .acc-bubble:active {
+    transform: none;
+  }
+}
+
+
+/* ── Gallery video: slim glass range inputs ─────────────────────────────── */
+.em-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 1.5rem;
+  background: transparent;
+  cursor: pointer;
+}
+.em-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f3d48e var(--p, 0%), rgb(255 255 255 / 0.3) var(--p, 0%));
+}
+.em-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f3d48e var(--p, 0%), rgb(255 255 255 / 0.3) var(--p, 0%));
+}
+.em-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  margin-top: -5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+.em-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+.em-range:focus-visible {
+  outline: 2px solid var(--color-candle);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+/* ── Typography scale (Manrope) ─────────────────────────────────────────────
+   One hierarchy for every functional heading on the site. */
+.type-h1 {
+  font-family: var(--font-ui);
+  font-size: clamp(1.875rem, 1.45rem + 1.4vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.028em;
+  color: var(--color-pine);
+  text-wrap: balance;
+}
+.type-h2 {
+  font-family: var(--font-ui);
+  font-size: clamp(1.75rem, 1.5rem + 0.8vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--color-pine);
+  text-wrap: balance;
+}
+.type-h3 {
+  font-family: var(--font-ui);
+  font-size: clamp(1.125rem, 1.05rem + 0.25vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  color: var(--color-pine);
+}
+.type-figure {
+  font-family: var(--font-ui);
+  font-size: clamp(2.5rem, 2rem + 1.6vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-pine);
+}
+
+/* ── Arrival timeline van: a barely-there float (the travel itself is scroll-driven) ── */
+@media (prefers-reduced-motion: no-preference) {
+  .truck-float {
+    animation: em-truck-float 2.8s ease-in-out infinite;
+  }
+}
+@keyframes em-truck-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -0.8px;
+  }
+}
+
+/* ==========================================================================
+   Christmas delivery campaign: illustrated route under the photo.
+   An illustration of the service, never live tracking. The van drives slowly
+   from "packed" to "at your door", fades, and starts again; with reduced
+   motion it waits mid-route.
+   ========================================================================== */
+.route {
+  position: relative;
+  height: 2.125rem;
+  container-type: inline-size;
+}
+.route-line {
+  position: absolute;
+  left: 0.375rem;
+  right: 0.375rem;
+  bottom: 0.4rem;
+  border-top: 1.5px dashed rgb(29 74 58 / 0.35);
+}
+.route-stop {
+  position: absolute;
+  bottom: 0.15rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--color-pine);
+  background: var(--color-snow);
+}
+.route-stop-start {
+  left: 0;
+}
+.route-stop-end {
+  right: 0;
+  border-color: var(--color-candle);
+  background: var(--color-candle);
+}
+.route-van {
+  position: absolute;
+  left: 0;
+  bottom: 0.2rem;
+  line-height: 0;
+  animation: em-route 12s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+@keyframes em-route {
+  0%,
+  6% {
+    transform: translateX(0.25rem);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  74% {
+    transform: translateX(calc(100cqw - 42px - 0.75rem));
+    opacity: 1;
+  }
+  88%,
+  100% {
+    transform: translateX(calc(100cqw - 42px - 0.75rem));
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-van {
+    animation: none;
+    transform: translateX(calc(50cqw - 21px));
+  }
+}
+
+/* ==========================================================================
+   WhatsApp support: floating button + panel (bottom right, every page).
+   --wa-lift is set by the widget to clear fixed bars marked data-bottom-ui
+   (cookie banner, mobile purchase bar).
+   ========================================================================== */
+.wa-wrap {
+  --wa-lift: 0px;
+  position: fixed;
+  right: 1rem;
+  bottom: calc(1rem + var(--wa-lift) + env(safe-area-inset-bottom, 0px));
+  z-index: 45; /* above the purchase bar, below the cookie banner and the cart drawer */
+  transition: bottom 0.35s var(--glass-ease);
+}
+@media (min-width: 64rem) {
+  .wa-wrap {
+    right: 1.5rem;
+    bottom: calc(1.5rem + var(--wa-lift));
+  }
+}
+.wa-button {
+  position: relative;
+}
+.wa-panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.75rem);
+  width: min(22.5rem, calc(100vw - 2rem));
+  max-height: min(34rem, calc(100dvh - 6.5rem - var(--wa-lift)));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wa-panel {
+    animation: wa-panel-in 0.28s var(--glass-ease) both;
+  }
+  /* Soft, slow glow ring and a barely-there breath: noticeable, never bouncy. */
+  .wa-pulse {
+    animation: wa-breathe 2.8s ease-in-out infinite;
+  }
+  .wa-pulse::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    box-shadow: 0 0 0 0 rgb(29 74 58 / 0.45);
+    animation: wa-glow 2.8s ease-out infinite;
+    pointer-events: none;
+  }
+  .wa-pulse:hover,
+  .wa-pulse:focus-visible {
+    animation-play-state: paused;
+  }
+}
+@keyframes wa-breathe {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.035;
+  }
+}
+@keyframes wa-glow {
+  0% {
+    box-shadow: 0 0 0 0 rgb(29 74 58 / 0.42);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 14px rgb(29 74 58 / 0);
+  }
+}
+@keyframes wa-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Footer: the header's glass language on warm ivory. */
+.ftr {
+  background-color: #f6f1e6;
+  background-image:
+    radial-gradient(60rem 26rem at 8% 0%, rgb(29 74 58 / 0.16), transparent 70%),
+    radial-gradient(40rem 22rem at 96% 100%, rgb(231 178 78 / 0.2), transparent 70%),
+    linear-gradient(180deg, #faf9f5, #f3ecdd);
+  border-top: 1px solid rgb(29 74 58 / 0.1);
+}
+.ftr-brand {
+  background-color: rgb(14 36 29 / 0.9);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 70%);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 22px 44px -26px rgb(14 36 29 / 0.6);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+.ftr-panel {
+  background-color: rgb(255 253 248 / 0.56);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 60%);
+  border: 1px solid rgb(29 74 58 / 0.12);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.85),
+    0 20px 40px -30px rgb(14 36 29 / 0.4);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+.ftr-link {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border-radius: 9999px;
+  padding-inline: 0.875rem;
+  text-align: left;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--color-pine);
+  transition:
+    background-color 0.25s var(--glass-ease),
+    box-shadow 0.25s var(--glass-ease),
+    transform 0.2s var(--glass-ease);
+}
+.ftr-link:hover {
+  background-color: rgb(255 255 255 / 0.75);
+  box-shadow:
+    inset 0 0 0 1px rgb(29 74 58 / 0.12),
+    0 6px 16px -10px rgb(14 36 29 / 0.35);
+}
+.ftr-link:active {
+  transform: scale(0.98);
+}
+.ftr-link:focus-visible,
+.ftr-logo:focus-visible {
+  outline: 2px solid var(--color-pine);
+  outline-offset: 2px;
+}
+.ftr-logo:focus-visible {
+  outline-color: var(--color-candle);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ftr-link {
+    transition: none;
+  }
+  .ftr-link:active {
+    transform: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ftr-brand {
+    background-color: rgb(14 36 29 / 0.96);
+  }
+  .ftr-panel {
+    background-color: rgb(255 253 248 / 0.92);
+  }
+}
+
+/* ---------- Announcement bar: frosted glass on deep forest, Christmas light ---------- */
+.ann {
+  --ann-h: 2.5rem;
+  --ann-ivory: #f7f1e3;
+  --ann-gold: #dcc38e;
+  --ann-gap: clamp(2.25rem, 6.5vw, 6.5rem);
+  position: relative;
+  z-index: 1;
+  height: var(--ann-h);
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(90deg, #0b1f18, #133629 50%, #0b1f18);
+  color: var(--ann-ivory);
+  contain: layout paint;
+}
+/* Fine champagne line at the base, brightest in the middle. */
+.ann::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(220 195 142 / 0.55) 50%, transparent);
+  pointer-events: none;
+}
+@media (max-width: 39.99rem) {
+  .ann {
+    --ann-h: 2.375rem;
+  }
+}
+
+/* Light behind the glass: slow burgundy and champagne glows, and a few motes of gold. */
+.ann-aurora {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.ann-glow {
+  position: absolute;
+  top: -150%;
+  width: 46%;
+  height: 400%;
+  border-radius: 50%;
+  will-change: transform;
+}
+.ann-glow-burgundy {
+  left: 4%;
+  background: radial-gradient(closest-side, rgb(128 30 50 / 0.62), transparent);
+  animation: ann-drift 26s ease-in-out infinite alternate;
+}
+.ann-glow-gold {
+  left: 52%;
+  background: radial-gradient(closest-side, rgb(214 178 112 / 0.32), transparent);
+  animation: ann-drift 32s ease-in-out -11s infinite alternate-reverse;
+}
+@keyframes ann-drift {
+  from {
+    transform: translate3d(-18%, 0, 0);
+  }
+  to {
+    transform: translate3d(22%, 0, 0);
+  }
+}
+.ann-dust {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #f3dfb0;
+  box-shadow: 0 0 6px 1px rgb(243 223 176 / 0.55);
+  opacity: 0.15;
+  animation: ann-twinkle 5.6s ease-in-out infinite;
+}
+@keyframes ann-twinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.15);
+  }
+}
+
+/* The glass capsule. */
+.ann-glass {
+  position: absolute;
+  inset: 0.3125rem max(0.5rem, env(safe-area-inset-left)) 0.3125rem;
+  display: flex;
+  align-items: center;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.03));
+  border: 1px solid rgb(220 195 142 / 0.24);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 -1px 0 rgb(0 0 0 / 0.18),
+    0 6px 18px -10px rgb(0 0 0 / 0.6);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+@media (min-width: 64rem) {
+  .ann-glass {
+    inset-inline: max(1.5rem, calc((100% - 80rem) / 2));
+  }
+}
+/* A soft band of light that crosses the glass now and then. */
+.ann-sheen {
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  background: linear-gradient(100deg, transparent 20%, rgb(255 246 222 / 0.13) 50%, transparent 80%);
+  transform: translate3d(-110%, 0, 0);
+  animation: ann-sheen 11s cubic-bezier(0.45, 0, 0.25, 1) 2s infinite;
+  pointer-events: none;
+}
+@keyframes ann-sheen {
+  0% {
+    transform: translate3d(-110%, 0, 0);
+  }
+  45%,
+  100% {
+    transform: translate3d(290%, 0, 0);
+  }
+}
+
+/* Messages. */
+.ann-viewport {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+}
+.ann-text {
+  font-family: var(--font-ui);
+  font-size: 0.71875rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ann-ivory);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
+}
+@media (max-width: 39.99rem) {
+  .ann-text {
+    font-size: 0.65625rem;
+    letter-spacing: 0.13em;
+  }
+}
+.ann-star {
+  width: 0.5625rem;
+  height: 0.5625rem;
+  flex: none;
+  fill: var(--ann-gold);
+  filter: drop-shadow(0 0 3px rgb(231 199 130 / 0.7));
+  animation: ann-star 4.8s ease-in-out infinite;
+}
+.ann-item:nth-child(2) .ann-star {
+  animation-delay: -1.6s;
+}
+.ann-item:nth-child(3) .ann-star {
+  animation-delay: -3.2s;
+}
+@keyframes ann-star {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.8) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08) rotate(45deg);
+  }
+}
+
+/* Glide: two identical halves; moving by exactly one half loops without a seam. */
+.ann-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: ann-glide var(--ann-duration, 90s) linear infinite;
+  will-change: transform;
+}
+.ann-half,
+.ann-seq {
+  display: flex;
+  height: 100%;
+}
+.ann-item {
+  display: flex;
+  align-items: center;
+  gap: var(--ann-gap);
+  padding-right: var(--ann-gap);
+}
+@keyframes ann-glide {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.ann:hover .ann-track,
+.ann:focus-within .ann-track,
+.ann[data-paused="true"] .ann-track,
+.ann[data-paused="true"] .ann-sheen,
+.ann[data-paused="true"] .ann-glow,
+.ann[data-paused="true"] .ann-dust,
+.ann[data-paused="true"] .ann-star {
+  animation-play-state: paused;
+}
+
+/* Reduced motion: the rotator replaces the glide. */
+.ann-rotator {
+  display: none;
+}
+.ann-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  padding-inline: 1rem;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.ann-slide[data-active="true"] {
+  opacity: 1;
+}
+.ann-slide .ann-text {
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.35;
+}
+
+/* Pause / play: a 44 x 28px glass pill (26px tall on phones), above WCAG 2.5.8's 24px minimum. */
+.ann-toggle {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 1.75rem;
+  margin-right: 0.125rem;
+  border-radius: 9999px;
+  color: var(--ann-ivory);
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(220 195 142 / 0.28);
+  transition:
+    background-color 0.25s var(--glass-ease),
+    box-shadow 0.25s var(--glass-ease);
+}
+.ann-toggle svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.ann-toggle:hover {
+  background: rgb(122 34 50 / 0.55);
+  box-shadow: inset 0 0 0 1px rgb(220 195 142 / 0.5);
+}
+.ann-toggle:focus-visible {
+  outline: 2px solid var(--ann-gold);
+  outline-offset: 1px;
+}
+@media (max-width: 39.99rem) {
+  .ann-toggle {
+    height: 1.625rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ann-marquee,
+  .ann-sheen,
+  .ann-dust {
+    display: none;
+  }
+  .ann-rotator {
+    display: block;
+  }
+  .ann-glow,
+  .ann-star {
+    animation: none;
+  }
+}
+/* Reduced motion on phones: the longest message may need two lines. */
+@media (prefers-reduced-motion: reduce) and (max-width: 39.99rem) {
+  .ann {
+    --ann-h: 3rem;
+  }
+  .ann-glass {
+    border-radius: 1.25rem;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ann-glass {
+    background: linear-gradient(180deg, rgb(32 74 58 / 0.95), rgb(20 54 41 / 0.95));
+  }
+}
+/* The still (reduced-motion) message needs no edge fade. */
+.ann-rotator {
+  -webkit-mask-image: none;
+  mask-image: none;
+}

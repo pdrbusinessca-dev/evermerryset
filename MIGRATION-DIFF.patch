@@ -1,0 +1,438 @@
+diff --git a/.env.example b/.env.example
+new file mode 100644
+index 0000000..f83549e
+--- /dev/null
++++ b/.env.example
+@@ -0,0 +1,30 @@
++# Copy to .env.local and fill in. Never commit real values.
++# Anything without NEXT_PUBLIC_ stays on the server.
++
++NEXT_PUBLIC_SITE_URL=https://evermerry.ca
++
++# Shopify Storefront API (hosted checkout). See docs/SHOPIFY_SETUP.md
++SHOPIFY_STORE_DOMAIN=cahsne-1g.myshopify.com
++# From Shopify Admin > Sales channels > Headless > your storefront > Storefront API. Never commit real values.
++SHOPIFY_STOREFRONT_PRIVATE_TOKEN=
++# Optional alternative (public token): used only if no private token is set
++SHOPIFY_STOREFRONT_ACCESS_TOKEN=
++SHOPIFY_API_VERSION=2026-10
++SHOPIFY_WEBHOOK_SECRET=
++
++# Meta Pixel (public ID; defaults to 2312667409577361, empty turns it off). See docs/META_SETUP.md
++NEXT_PUBLIC_META_PIXEL_ID=2312667409577361
++# Who sends InitiateCheckout: "shopify" (default; Shopify's Facebook & Instagram app, which also sends Purchase)
++# or "site" (only if Shopify's Meta data sharing is off)
++NEXT_PUBLIC_META_CHECKOUT_EVENTS=shopify
++# Conversions API: OFF unless separately authorized (both switches plus the token are needed)
++META_CAPI_ENABLED=false
++NEXT_PUBLIC_META_CAPI=
++META_CONVERSIONS_API_ACCESS_TOKEN=
++# (older name META_CAPI_ACCESS_TOKEN is still accepted)
++META_TEST_EVENT_CODE=
++META_GRAPH_API_VERSION=v24.0
++
++# Google Maps Embed API (optional; without it Google's keyless embed is used).
++# Browser key restricted to your domain's HTTP referrers and to the Maps Embed API only.
++NEXT_PUBLIC_GOOGLE_MAPS_EMBED_API_KEY=
+diff --git a/.gitignore b/.gitignore
+index 48f209b..63ba8d6 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -47,3 +47,4 @@ next-env.d.ts
+ /tests/screenshots/
+ /assets/originals/video/
+ __pycache__/
++!.env.example
+diff --git a/docs/DOMAIN_SETUP.md b/docs/DOMAIN_SETUP.md
+index cd82d93..fe2d1c7 100644
+--- a/docs/DOMAIN_SETUP.md
++++ b/docs/DOMAIN_SETUP.md
+@@ -59,6 +59,6 @@ such as GoDaddy web hosting cannot run it. **Vercel** (the maker of Next.js) is
+   (Settings → Domains). If it's the `.myshopify.com` address, customers returning from checkout see that address.
+   A branded subdomain (for example shop.evermerry.ca) can be connected to Shopify later. That's a separate decision
+   with its own DNS record from Shopify; ask before doing it.
+-- Meta Pixel 1115279791559820 needs no change: it runs on whichever domain serves the site. After launch, verify the
++- Meta Pixel 2312667409577361 needs no change: it runs on whichever domain serves the site. After launch, verify the
+   domain `evermerry.ca` in Meta Business Settings → Brand safety → Domains, and add it to Aggregated Event Measurement if
+   Events Manager asks.
+diff --git a/docs/LAUNCH_CHECKLIST.md b/docs/LAUNCH_CHECKLIST.md
+index d2e11c5..fd066e3 100644
+--- a/docs/LAUNCH_CHECKLIST.md
++++ b/docs/LAUNCH_CHECKLIST.md
+@@ -18,18 +18,17 @@
+       omitted until confirmed.
+ - [ ] **Hero banner artwork** prints the old 2–4 / 2–6 day estimates; replace it (delivery policy changed 13 Dec 2026).
+ - [ ] **Outside-Toronto postal codes** (`src/config/delivery-zones.ts`): the list is still a proposal; confirm or replace it.
+-- [ ] **Meta Pixel 1115279791559820** (installed 13 Dec 2026): add the Shopify custom pixel in
+-      `docs/shopify-custom-pixel-meta.js` for Purchase, choose option A or B in docs/META_SETUP.md so Purchase and
+-      InitiateCheckout are never counted twice, then verify every event in Events Manager → Test events on the live site
+-      with a Shopify test order. Conversions API stays off unless separately authorized.
++- [ ] **Meta Pixel 2312667409577361** (replaced 1115279791559820 on 13 Dec 2026): confirm the owning business portfolio
++      "Christopher Lochan" (139859571759645) is the intended new EverMerry Business Manager; then verify every event in
++      Events Manager → Test events on the live site (docs/META_SETUP.md). Shopify's Facebook & Instagram app sends
++      InitiateCheckout and Purchase; do not also install the custom pixel. Conversions API stays off unless authorized.
+ - [ ] **Go live on https://evermerry.ca** (docs/DOMAIN_SETUP.md): create the production deployment on a Node.js host,
+       add evermerry.ca (primary) and www (redirect) to that one project, then at GoDaddy replace the two parking A records
+       and the www CNAME with the values the host shows. Confirm HTTPS and run the domain checks against the live site.
+ 
+ ## Shopify integration (13 Dec 2026)
+ 
+-- [ ] Reconnect the Facebook & Instagram app's Data sharing from "TRC Pixel" 1372536940939190 to EverMerry's
+-      1115279791559820 (owner's decision; docs/META_SETUP.md).
++- [x] Facebook & Instagram app's Data sharing now points to dataset 2312667409577361 (was "TRC Pixel" 1372536940939190).
+ - [ ] Add product photos in Shopify (drag the files in docs or the site's public/images into each product): checkout
+       currently shows placeholder thumbnails. The website already shows its own photos.
+ - [ ] Shipping weights are blank: check that the Canada Standard / Express rates and Local delivery don't depend on weight.
+diff --git a/docs/META_SETUP.md b/docs/META_SETUP.md
+index 5673830..7ea0b32 100644
+--- a/docs/META_SETUP.md
++++ b/docs/META_SETUP.md
+@@ -1,70 +1,74 @@
+ # Meta Pixel setup
+ 
+-Status (13 Dec 2026): **installed** with Pixel ID `1115279791559820` (browser Pixel only).
++Status (13 Dec 2026, migration brief): the site uses Pixel / dataset **`2312667409577361`** (browser Pixel).
++The previous Pixel `1115279791559820` is no longer used anywhere in the site's tracking.
+ The Conversions API code remains in the project but is **off** until separately authorized.
+ 
+-**Shopify finding (13 Dec 2026):** the store's Facebook & Instagram app is installed with data sharing to
+-**"TRC Pixel" 1372536940939190** (owned by "Toronto Reseller Channel"), Server + Web, not to EverMerry's
+-1115279791559820. The owner chose to reconnect that app's **Data sharing** to 1115279791559820 (Facebook & Instagram app
+-→ Settings → Data sharing → Connect a different dataset). Once done, Shopify sends InitiateCheckout and Purchase (browser
+-and server, deduplicated by Shopify), so:
+-- the site sends only PageView, ViewContent and AddToCart (`NEXT_PUBLIC_META_CHECKOUT_EVENTS=shopify`, the default);
+-- **do not** add the custom pixel in `docs/shopify-custom-pixel-meta.js` (it would count Purchase twice).
+-Until the dataset is switched, Purchase for 1115279791559820 is not sent by anything.
++## What is connected (verified read-only, 13 Dec 2026)
+ 
+-## How it is installed
++| Where | Finding |
++|---|---|
++| Meta Events Manager | Dataset **"emp", ID 2312667409577361**, created 13 Dec 2026 by "Chris Lochan". Owner: business portfolio **"Christopher Lochan", ID 139859571759645**. The Shopify integration shows "Setup complete — waiting for events"; no events received yet. |
++| Same portfolio | A second dataset also named "emp", ID 2224684331804141. Not used by this site. Two datasets with the same name are easy to mix up; consider renaming 2312667409577361 to "EverMerry". |
++| Shopify → Facebook & Instagram app → Data sharing | Connected to **2312667409577361** ("Christopher Lochan owns this"), Server + Web, data access "Optimized". It previously pointed to "TRC Pixel" 1372536940939190 (Toronto Reseller Channel); that dataset was not deleted. |
++| Shopify → Customer events | Only the Facebook & Instagram app pixel. No custom pixel installed. |
++| Shopify → Facebook Page | EverMerry, Page ID 1478787708660007. |
++| Dataset settings (not changed) | Automatic events: Off. Automatic advanced matching: Off. "Automatically include more detailed page and product info": On. "Measure conversions on customer devices": On. Conversions API with Meta: connection pending. No domain allow list. |
+ 
+-- One loader for the whole site: `src/components/analytics/meta-pixel.tsx`, mounted once in the root layout.
+-  It uses Meta's official base code (fbevents.js, loaded `async`, so it never blocks rendering).
+-- **Consent first.** Nothing from Meta loads until the visitor chooses "Accept all" or turns on
+-  Advertising in Cookie preferences. Withdrawing consent sends `fbq('consent','revoke')` and stops all events.
+-  The `<noscript>` image from Meta's snippet is deliberately left out: it would fire without consent.
+-- `init` runs exactly once per page load (guarded), automatic event detection is off
+-  (`fbq('set','autoConfig',false,…)`), so only the events below are sent.
+-- The Pixel ID can be changed with `NEXT_PUBLIC_META_PIXEL_ID`; an empty value turns it off.
+-  The static preview build has it turned off.
++**Still to confirm by the owner:** that the "Christopher Lochan" business portfolio (139859571759645) is the intended new
++EverMerry Business Manager. Until then, the migration is implemented in code and connected in Shopify, but not confirmed.
+ 
+-## Event map
++## Who sends which event (no duplicates)
+ 
+-| Event | Sent by | When | Data | Dedup |
+-|---|---|---|---|---|
+-| PageView | Site | First page view after consent, then once per Next.js route change | — | One per page view (module guard; React re-renders can't repeat it) |
+-| ViewContent | Site | The product section first comes into view | content_ids, content_type, content_name, contents, value, CAD | Once per page view |
+-| AddToCart | Site | After the cart has stored the lines (Add to cart, sticky bar, cart extras) | content_ids, product_ids, content_name, contents (id, quantity, item_price), num_items, value, CAD | Each add is one real event with its own event ID |
+-| InitiateCheckout | Site | Only once Shopify has created the checkout and the shopper is being sent to it (never on opening the cart, never if checkout fails) | as AddToCart, cart value | One per checkout start |
+-| Purchase | **Shopify custom pixel** (`docs/shopify-custom-pixel-meta.js`) | Shopify's `checkout_completed` (thank-you page, once per checkout) | order value, CAD, variant IDs, quantities, product IDs, order ID | eventID `order_<order id>` |
++| Event | Sent by | When | Data |
++|---|---|---|---|
++| PageView | Site (evermerry.ca) | First page view after consent, then once per Next.js route change | — |
++| ViewContent | Site | The product section first comes into view | content_ids, content_type, content_name, contents, value, CAD |
++| AddToCart | Site | Only after the cart (Shopify, when connected) confirms the lines were added | content_ids, product_ids, content_name, contents, num_items, value, CAD |
++| InitiateCheckout | **Shopify's Facebook & Instagram app** | Shopify's `checkout_started`, when the customer is actually in Shopify's checkout | Shopify's checkout data |
++| AddPaymentInfo | Shopify's app | Shopify's checkout | Shopify's checkout data |
++| Purchase | **Shopify's Facebook & Instagram app** (browser + server, deduplicated by Shopify) | Only for a completed order | Shopify's order data |
+ 
+-- `content_ids` are Shopify's numeric variant IDs (the number at the end of the GID), the same on the site and in the
+-  Shopify pixel. Until Shopify is connected, the site shows local catalog IDs (`local:…`).
+-- **Catalog matching:** if a Meta catalog is created by Shopify's Facebook & Instagram channel, its item IDs may use
+-  Shopify's own format (for example `shopify_CA_<product>_<variant>`). Check one item in Commerce Manager. If it does,
+-  tell the developer so `metaContentId()` in `src/lib/analytics/meta.ts` can emit that format.
+-- **Purchase is never sent from evermerry.ca.** The order happens on Shopify's hosted checkout; only Shopify knows it succeeded.
++- The site's `NEXT_PUBLIC_META_CHECKOUT_EVENTS` stays `shopify` (the default), so the site never sends InitiateCheckout
++  or Purchase while Shopify's app shares data to the same dataset.
++- **Do not** install `docs/shopify-custom-pixel-meta.js` while the app shares data to 2312667409577361: Purchase would be
++  counted twice. It is kept only as a fallback if the app's data sharing is ever turned off.
++- **Do not** turn on this site's Conversions API relay (`META_CAPI_ENABLED`) while the app sends server events: it
++  would be a second server source for the same dataset.
++- Checkout events follow Shopify's own customer-privacy settings (Settings → Customer privacy), not the site's cookie
++  banner. Shopify reports the Canada market uses a cookie banner and data-sharing opt-out.
++- The Facebook & Instagram app's pixel also runs on Shopify's own Online Store theme (cahsne-1g.myshopify.com). The
++  headless site does not use that theme; visits there would be tracked separately by Shopify.
+ 
+-## Shopify configuration (required for Purchase)
++## How it is installed in the site
+ 
+-1. Shopify Admin → **Settings → Customer events → Add custom pixel**, name "EverMerry Meta Purchase".
+-2. Paste the whole of `docs/shopify-custom-pixel-meta.js`. Customer privacy → Permission: **Required**, **Marketing**.
+-   Save, then **Connect**.
+-3. The pixel sends Purchase only when the shopper accepted advertising cookies on evermerry.ca (the site records this
+-   on the cart as `_em_ad_consent`, which Shopify carries to the checkout).
+-4. **Avoid double counting with the Facebook & Instagram channel.** Choose ONE of:
+-   - **A (recommended):** keep the custom pixel above, and do not share data for Pixel `1115279791559820` from the
+-     Facebook & Instagram channel (Data sharing off, or the channel not connected to this Pixel).
+-   - **B:** use the channel's data sharing for checkout events instead. Then do NOT add the custom pixel, and set
+-     `NEXT_PUBLIC_META_CHECKOUT_EVENTS=shopify` so the site stops sending InitiateCheckout (the channel sends its own).
++- One loader for the whole site: `src/components/analytics/meta-pixel.tsx`, mounted once in the root layout. It uses
++  Meta's official base code (the snippet from the brief, adapted: `fbevents.js` loaded `async`, `init` guarded so it
++  runs exactly once per page load).
++- **Consent first.** Nothing from Meta loads until the visitor chooses "Accept all" or turns on Advertising in Cookie
++  preferences. Withdrawing consent sends `fbq('consent','revoke')`.
++- The `<noscript>` image from Meta's snippet is deliberately left out: it would send PageView without consent.
++- The snippet's inline `fbq('track','PageView')` is replaced by one PageView per page view, including client-side
++  navigation, guarded so React re-renders can't repeat it.
++- Automatic event detection is off (`fbq('set','autoConfig',false,…)`), so only the events above are sent.
++- The ID lives in one place: `DEFAULT_META_PIXEL_ID` in `src/lib/analytics/meta.ts`. `NEXT_PUBLIC_META_PIXEL_ID`
++  overrides it; an empty value turns the Pixel off (the static preview does this).
++- `content_ids` are Shopify's numeric variant IDs (the number at the end of the GID). Check one catalog item in
++  Commerce Manager: if Shopify's catalog uses another format (e.g. `shopify_CA_<product>_<variant>`), change
++  `metaContentId()` so the site and the catalog match.
+ 
+ ## Conversions API (off)
+ 
+-`META_CAPI_ENABLED=true` (server) and `NEXT_PUBLIC_META_CAPI=enabled` (browser) together with
+-`META_CONVERSIONS_API_ACCESS_TOKEN` would turn on the server relay and the `orders/paid` webhook Purchase.
+-Do not enable it alongside option A or B without reviewing deduplication: it would be a second Purchase source.
++`META_CAPI_ENABLED=true` (server), `NEXT_PUBLIC_META_CAPI=enabled` (browser) and `META_CONVERSIONS_API_ACCESS_TOKEN`
++would turn on the server relay. Not authorized, and redundant while Shopify's app sends server events (see above).
++Requirements if ever needed: a Conversions API access token generated in Events Manager for 2312667409577361, set
++only as a server environment variable (never `NEXT_PUBLIC_`), and a deduplication review first.
+ 
+-## Verify on the live site (Meta Events Manager → Test events)
++## Verify on the live site (Meta Events Manager → dataset 2312667409577361 → Test events)
+ 
+-1. Open the live site, accept cookies. Expect `PageView` (Pixel `1115279791559820`).
++1. Open the live site, accept cookies. Expect one `PageView`. Navigate to FAQ: one more `PageView`.
+ 2. Scroll to the tree: `ViewContent`. Add to cart: `AddToCart` with contents and value.
+-3. Continue to checkout: `InitiateCheckout` (option A) as Shopify's checkout opens.
+-4. Purchase: confirm with a Shopify **test order** (Bogus Gateway or Shopify Payments test mode), not a real paid order.
+-5. Check there is exactly one of each event, and no Purchase without an order.
+-6. Meta Pixel Helper (Chrome extension) should show one Pixel ID and no errors.
++3. Continue to Checkout: `InitiateCheckout` from Shopify's app as the checkout opens.
++4. Purchase: only with a Shopify **test order** if test mode is already set up; never a real paid order.
++5. Exactly one of each event; no Purchase without an order. Meta Pixel Helper should show only 2312667409577361.
++6. After launch, verify `evermerry.ca` in Business Settings → Brand safety → Domains for the new portfolio.
+diff --git a/docs/shopify-custom-pixel-meta.js b/docs/shopify-custom-pixel-meta.js
+index fe23a90..7703797 100644
+--- a/docs/shopify-custom-pixel-meta.js
++++ b/docs/shopify-custom-pixel-meta.js
+@@ -1,5 +1,10 @@
++/* eslint-disable @typescript-eslint/no-unused-expressions -- Meta's official base code, pasted into Shopify unchanged. */
+ // EverMerry: Meta Purchase from Shopify's checkout (custom pixel).
+ //
++// NOT INSTALLED, AND NOT NEEDED (13 Dec 2026): Shopify's Facebook & Instagram app already shares
++// checkout events, Purchase included, to dataset 2312667409577361. Install this only if that app's
++// data sharing is turned off; otherwise Purchase is counted twice.
++//
+ // Where: Shopify Admin → Settings → Customer events → Add custom pixel → name it
+ // "EverMerry Meta Purchase" → paste this whole file → Save → Connect.
+ // Customer privacy: Permission "Required" → Marketing; Data sale "Data collected qualifies as data sale".
+@@ -12,10 +17,10 @@
+ // evermerry.ca (the site records that on the cart as _em_ad_consent=granted).
+ // It sends no PageView and no InitiateCheckout: the site sends those.
+ //
+-// Do NOT also connect Pixel 1115279791559820 to the "Facebook & Instagram" sales
++// Do NOT also connect Pixel 2312667409577361 to the "Facebook & Instagram" sales
+ // channel's data sharing, or Purchase will be counted twice (see docs/META_SETUP.md).
+ 
+-const PIXEL_ID = "1115279791559820";
++const PIXEL_ID = "2312667409577361";
+ 
+ !function (f, b, e, v, n, t, s) {
+   if (f.fbq) return; n = f.fbq = function () {
+diff --git a/src/components/landing/offer.tsx b/src/components/landing/offer.tsx
+index a139cde..42c29ae 100644
+--- a/src/components/landing/offer.tsx
++++ b/src/components/landing/offer.tsx
+@@ -6,7 +6,7 @@ import { sizeName } from "@/lib/commerce/sizes";
+ import { addToCart, useCartLines } from "@/lib/cart";
+ import { selectSize, useSelectedSize } from "@/lib/selection";
+ import { metaContents, trackMeta } from "@/lib/analytics/meta-client";
+-import { metaContentId } from "@/lib/analytics/meta";
++import { metaContentId, metaContentName } from "@/lib/analytics/meta";
+ import { formatPrice } from "@/lib/format";
+ import { openCart } from "@/lib/ui-events";
+ import { Button } from "@/components/ui/button";
+@@ -91,7 +91,7 @@ export function Offer({
+         trackMeta("ViewContent", {
+           value: variant.price.amountCents / 100,
+           contentIds: [metaContentId(variant.id)],
+-          contentName: `${tree.title}${variant.title !== "Default" ? `, ${variant.title}` : ""}`,
++          contentName: metaContentName(tree.title, variant.title),
+           contents: metaContents([{ variantId: variant.id, quantity: 1, priceCents: variant.price.amountCents }]),
+           productIds: [metaContentId(tree.id)],
+         });
+@@ -143,7 +143,7 @@ export function Offer({
+     trackMeta("AddToCart", {
+       value: total / 100,
+       contentIds: added.map((a) => metaContentId(a.variant.id)),
+-      contentName: added.map((a) => `${a.product.title}${a.variant.title !== "Default" ? `, ${a.variant.title}` : ""}`).join(" + "),
++      contentName: added.map((a) => metaContentName(a.product.title, a.variant.title)).join(" + "),
+       contents: metaContents(added.map((a) => ({ variantId: a.variant.id, quantity: a.quantity, priceCents: a.variant.price.amountCents }))),
+       productIds: added.map((a) => metaContentId(a.product.id)),
+       numItems: qty + chosen.length,
+diff --git a/src/lib/analytics/capi.ts b/src/lib/analytics/capi.ts
+index 5eadcf3..ed1ba03 100644
+--- a/src/lib/analytics/capi.ts
++++ b/src/lib/analytics/capi.ts
+@@ -1,12 +1,12 @@
+ import "server-only";
+ import { createHash } from "node:crypto";
+-import type { MetaEventName } from "./meta";
++import { DEFAULT_META_PIXEL_ID, type MetaEventName } from "./meta";
+ 
+ /**
+  * Meta Conversions API sender. Server-only: META_CONVERSIONS_API_ACCESS_TOKEN must never
+  * be exposed to the browser. No-ops when not configured.
+  */
+-const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID || "1115279791559820";
++const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID || DEFAULT_META_PIXEL_ID;
+ // Either name works; META_CONVERSIONS_API_ACCESS_TOKEN is the documented one.
+ const accessToken = process.env.META_CONVERSIONS_API_ACCESS_TOKEN ?? process.env.META_CAPI_ACCESS_TOKEN;
+ const testEventCode = process.env.META_TEST_EVENT_CODE;
+diff --git a/src/lib/analytics/meta.ts b/src/lib/analytics/meta.ts
+index 9f46619..6ff0fa1 100644
+--- a/src/lib/analytics/meta.ts
++++ b/src/lib/analytics/meta.ts
+@@ -11,8 +11,12 @@ export const BROWSER_EVENTS = ["PageView", "ViewContent", "AddToCart", "Initiate
+ export type BrowserEvent = (typeof BROWSER_EVENTS)[number];
+ export type MetaEventName = BrowserEvent | "AddPaymentInfo" | "Purchase";
+ 
+-/** EverMerry's Meta Pixel (dataset) ID. Public by design; not a credential. */
+-export const DEFAULT_META_PIXEL_ID = "1115279791559820";
++/**
++ * EverMerry's Meta Pixel (dataset) ID. Public by design; not a credential.
++ * 2312667409577361 since 13 Dec 2026 (owner's migration brief). The previous ID is retired:
++ * see docs/META_SETUP.md.
++ */
++export const DEFAULT_META_PIXEL_ID = "2312667409577361";
+ 
+ /**
+  * The Pixel ID in use. NEXT_PUBLIC_META_PIXEL_ID overrides the default; an empty
+@@ -25,13 +29,17 @@ export const capiRelayEnabled = process.env.NEXT_PUBLIC_META_CAPI === "enabled";
+ 
+ /**
+  * Who sends InitiateCheckout. "shopify" (default since 13 Dec 2026): the
+- * store's Facebook & Instagram app sends it, and Purchase, from Shopify's
+- * checkout to Pixel 1115279791559820, so the site stays silent (never both).
++ * checkout events come from Shopify's checkout (Shopify's Meta integration or
++ * the custom pixel in docs/shopify-custom-pixel-meta.js), so the site stays silent (never both).
+  * "site": this site sends it when Shopify has created the checkout (only if
+  * Shopify's own Meta data sharing is switched off).
+  */
+ export const checkoutEventsBy: "site" | "shopify" = process.env.NEXT_PUBLIC_META_CHECKOUT_EVENTS === "site" ? "site" : "shopify";
+ 
++/** "Premium Christmas Tree, 6 ft"; single-variant products ("Default" locally, "Default Title" in Shopify) show just the product. */
++export const metaContentName = (productTitle: string, variantTitle: string) =>
++  /^Default( Title)?$/.test(variantTitle) || !variantTitle ? productTitle : `${productTitle}, ${variantTitle}`;
++
+ /** Shopify variant/product IDs as Meta content IDs: the numeric part of the GID, used everywhere (site and Shopify pixel). */
+ export const metaContentId = (id: string) => id.replace(/^gid:\/\/shopify\/[A-Za-z]+\//, "");
+ 
+diff --git a/tests/e2e.py b/tests/e2e.py
+index 717e8d7..8f302f4 100644
+--- a/tests/e2e.py
++++ b/tests/e2e.py
+@@ -115,8 +115,8 @@ with sync_playwright() as p:
+     stored = page.evaluate("JSON.parse(localStorage.getItem('em_consent_v1'))")
+     check(stored["advertising"] is True, "customize saves advertising=true")
+     page.wait_for_timeout(300)
+-    check(page.evaluate("typeof window.fbq") == "function" and page.evaluate("window.__emMetaPixelInit") == "1115279791559820",
+-          "Pixel 1115279791559820 initialised once advertising consent is given")
++    check(page.evaluate("typeof window.fbq") == "function" and page.evaluate("window.__emMetaPixelInit") == "2312667409577361",
++          "Pixel 2312667409577361 initialised once advertising consent is given")
+     page.context.close()
+ 
+     # 4. Mobile navigation.
+diff --git a/tests/meta_pixel_check.py b/tests/meta_pixel_check.py
+index 4460007..4bd85c0 100644
+--- a/tests/meta_pixel_check.py
++++ b/tests/meta_pixel_check.py
+@@ -3,7 +3,7 @@
+ # (it verifies what the site sends, not Meta's receipt; use Events Manager Test Events on the live site for that).
+ from playwright.sync_api import sync_playwright
+ import json
+-B = "http://127.0.0.1:3100"; PID = "1115279791559820"; res = []
++B = "http://127.0.0.1:3100"; PID = "2312667409577361"; OLD = "1115279791559820"; res = []
+ def ok(c, m): res.append(("PASS " if c else "FAIL ") + m)
+ RECORDER = """(function(){var w=window;w.__fbqLog=w.__fbqLog||[];var f=function(){w.__fbqLog.push(JSON.parse(JSON.stringify([].slice.call(arguments))));};
+ (w.fbq.queue||[]).forEach(function(a){f.apply(null,a)});w.fbq.queue=[];w.fbq.callMethod=f;})();"""
+@@ -38,6 +38,7 @@ with sync_playwright() as pw:
+         ok(["set", "autoConfig", False, PID] in L, f"{tag} automatic event detection off (only our events)")
+         ok(len(tracks(p, "PageView")) == 1, f"{tag} one PageView after accepting")
+         ok(p.evaluate("document.querySelectorAll('script[src*=\"fbevents.js\"]').length") == 1, f"{tag} one base script tag")
++        ok(all(c[1] != OLD for c in L if c[0] == "init") and not any(OLD in json.dumps(c) for c in L), f"{tag} old Pixel {OLD} is never initialised or referenced")
+         # 3. Fresh load with consent stored: PageView once, ViewContent once with full data.
+         p.reload(wait_until="networkidle"); p.wait_for_timeout(400)
+         ok(len(tracks(p, "PageView")) == 1 and len([c for c in log(p) if c[0] == "init"]) == 1, f"{tag} page load: one init, one PageView")
+@@ -100,4 +101,14 @@ with sync_playwright() as pw:
+         ok(not errs, f"{tag} no console errors {errs[:2]}")
+         ctx.close()
+     b.close()
++# Old Pixel ID absent from every page and every script the site serves; new ID present in the client bundle.
++import re, urllib.request
++pages = ["/", "/cart", "/delivery", "/faq", "/contact"] + [f"/policies/{x}" for x in ("shipping", "returns", "cancellation", "purchase-terms", "terms", "privacy", "cookies")]
++srcs, html_all = set(), ""
++for path in pages:
++    h = urllib.request.urlopen(B + path).read().decode(); html_all += h
++    srcs.update(re.findall(r'src="(/_next/static/[^"]+\.js)"', h))
++js_all = "".join(urllib.request.urlopen(B + s_).read().decode() for s_ in sorted(srcs))
++ok(OLD not in html_all and OLD not in js_all, f"old Pixel {OLD} absent from {len(pages)} pages and {len(srcs)} scripts")
++ok(PID in js_all and "<noscript><img" not in html_all.replace(" ", "") and "facebook.com/tr?" not in html_all, f"new Pixel {PID} in the client bundle; no consent-bypassing noscript image")
+ print("\n".join(res)); print(sum(r.startswith("FAIL") for r in res), "failures")
+diff --git a/tests/shopify_pixel_check.py b/tests/shopify_pixel_check.py
+new file mode 100644
+index 0000000..37f2f30
+--- /dev/null
++++ b/tests/shopify_pixel_check.py
+@@ -0,0 +1,47 @@
++# Meta events against the REAL Shopify cart (Shopify-mode build on `next start -p 3100`).
++# fbevents.js is replaced by a recorder (the sandbox can't reach Meta); checks what the site sends.
++from playwright.sync_api import sync_playwright
++import os, re
++B = "http://127.0.0.1:3100"; PID = "2312667409577361"; OLD = "1115279791559820"; res = []
++def ok(c, m): res.append(("PASS " if c else "FAIL ") + m)
++CONSENT = "if (window===window.top) localStorage.setItem('em_consent_v1', JSON.stringify({analytics:true,advertising:true,decidedAt:'test'}))"
++RECORDER = """(function(){var w=window;var f=function(){w.__emReport(JSON.parse(JSON.stringify([].slice.call(arguments))));};
++(w.fbq.queue||[]).forEach(function(a){f.apply(null,a)});w.fbq.queue=[];w.fbq.callMethod=f;})();"""
++CALLS = []
++proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
++T6, ORN = "69728074498272", "69728077250784"
++with sync_playwright() as pw:
++    b = pw.chromium.launch(proxy={"server": proxy, "bypass": "127.0.0.1,localhost"} if proxy else None)
++    ctx = b.new_context(viewport={"width": 1440, "height": 900}, ignore_https_errors=True); ctx.add_init_script(CONSENT)
++    ctx.route("https://connect.facebook.net/**", lambda r: r.fulfill(status=200, content_type="application/javascript", body=RECORDER))
++    ctx.route("https://www.facebook.com/tr**", lambda r: r.fulfill(status=200, body=""))
++    ctx.expose_function("__emReport", lambda call: CALLS.append(call))
++    p = ctx.new_page()
++    allcalls = lambda: list(CALLS)
++    tracks = lambda n: [c for c in allcalls() if c[0] == "track" and c[1] == n]
++    p.goto(B + "/", wait_until="networkidle"); p.wait_for_timeout(500)
++    ok([c for c in allcalls() if c[0] == "init"] == [["init", PID]], f"inits only {PID}")
++    p.locator("#offer-title").scroll_into_view_if_needed(); p.wait_for_timeout(700)
++    vc = tracks("ViewContent")
++    ok(len(vc) == 1 and vc[0][2]["content_ids"] == [T6] and vc[0][2]["value"] == 67.9, f"ViewContent uses the real Shopify variant ID {vc[0][2]['content_ids'] if vc else None}")
++    p.locator("#size-select label").nth(0).click()
++    p.locator("[data-accessory=christmas-ornament-set]").click(force=True)
++    p.locator("#offer [data-testid=purchase] button", has_text=re.compile("Add to cart")).first.click()
++    p.wait_for_selector("[role=dialog][aria-labelledby=drawer-title]", timeout=20000); p.wait_for_timeout(800)
++    atc = tracks("AddToCart")
++    ok(atc and atc[0][2]["content_name"] == "Premium Christmas Tree, 6 ft + Christmas Ornament Set", f"AddToCart content_name without Shopify's 'Default Title': {atc[0][2]['content_name'] if atc else None}")
++    ok(len(atc) == 1 and sorted(atc[0][2]["content_ids"]) == sorted([T6, ORN]) and abs(atc[0][2]["value"] - 84.8) < 0.001, f"one AddToCart after Shopify confirmed the lines: {atc[0][2] if atc else None}")
++    p.goto(B + "/cart", wait_until="networkidle"); p.wait_for_selector("[data-testid=cart-subtotal]", timeout=20000)
++    ok(p.get_by_test_id("cart-subtotal").inner_text() == "$84.80", "Shopify cart subtotal $84.80")
++    ok(not tracks("InitiateCheckout"), "opening the cart sends no InitiateCheckout")
++    # Start checkout; capture the handoff (the sandbox can't load Shopify's checkout itself).
++    handoff = []
++    ctx.route("https://cahsne-1g.myshopify.com/**", lambda r: (handoff.append(r.request.url), r.fulfill(status=200, content_type="text/html", body="<p>handoff</p>")))
++    before = len(CALLS)
++    p.get_by_role("button", name="Continue to Checkout").click(); p.wait_for_timeout(4000)
++    ok(len(CALLS) == before, f"no site Meta call between the checkout click and Shopify's checkout ({CALLS[before:]})")
++    ok(handoff and handoff[0].startswith("https://cahsne-1g.myshopify.com/cart/c/"), "checkout hands over to Shopify's hosted checkout URL")
++    ok(not tracks("InitiateCheckout") and not tracks("Purchase"), "site sends no InitiateCheckout or Purchase (Shopify's Facebook & Instagram app sends those to the same dataset)")
++    ok(len(tracks("PageView")) == 2 and not any(OLD in str(c) for c in allcalls()), f"one PageView per page (home, cart): {len(tracks('PageView'))}; old Pixel never used")
++    ctx.close(); b.close()
++print("\n".join(res)); print(sum(r.startswith("FAIL") for r in res), "failures")

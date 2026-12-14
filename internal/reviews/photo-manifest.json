@@ -1,0 +1,82 @@
+{
+  "source": "Aosom.ca listing 1PESC9LHS0800, review photos as shown on the live page",
+  "checked": "2026-12-10",
+  "sourceReviewCount": 9,
+  "sourcePhotoCount": 6,
+  "authorization": "Owner confirmed on 10 Dec 2026 that Aosom approved use of the review photos in writing (keep that confirmation on file).",
+  "note": "Largest size Aosom serves is the 680 thumbnail (600x800 / 445x800). Files are stored byte-for-byte (already WebP); no recompression.",
+  "photos": [
+    {
+      "reviewId": "lic-4",
+      "author": "TALI hughes",
+      "reviewDate": "2025-10-03",
+      "index": 1,
+      "sourceUrl": "https://img-us.aosomcdn.com/thumbnail/680/n0/110_comment/2025/10/13/t8xafa199dce0b371.jpg.webp",
+      "dest": "public/images/reviews/lic-4-1.webp",
+      "width": 600,
+      "height": 800,
+      "bytes": 56750,
+      "sha256": "a61e059520b8f89f59125ea96c16720447db170db1d6310deba8b6cb00457faf"
+    },
+    {
+      "reviewId": "lic-5",
+      "author": "Anonymous Customer",
+      "reviewDate": "2025-02-13",
+      "index": 1,
+      "sourceUrl": "https://img-us.aosomcdn.com/thumbnail/680/n0/110_comment/2025/10/13/ORY38b199dce0b368.jpg.webp",
+      "dest": "public/images/reviews/lic-5-1.webp",
+      "width": 445,
+      "height": 800,
+      "bytes": 108034,
+      "sha256": "d5912aee0ca710fe3c79ed0695f34849e04052f77d6dc1a807ed3722b44f2610"
+    },
+    {
+      "reviewId": "lic-6",
+      "author": "Isabelle Lemay",
+      "reviewDate": "2024-11-24",
+      "index": 1,
+      "sourceUrl": "https://img-us.aosomcdn.com/thumbnail/680/n0/110_comment/2025/05/08/lmFf4f196aede8f83.jpg.webp",
+      "dest": "public/images/reviews/lic-6-1.webp",
+      "width": 600,
+      "height": 800,
+      "bytes": 111404,
+      "sha256": "a30e8beb7a3ebfc9b11962cb34527a7720f5b553bc4c0c159114c965b54588e1"
+    },
+    {
+      "reviewId": "lic-6",
+      "author": "Isabelle Lemay",
+      "reviewDate": "2024-11-24",
+      "index": 2,
+      "sourceUrl": "https://img-us.aosomcdn.com/thumbnail/680/n0/110_comment/2025/05/08/iD1f92196aede8f84.jpg.webp",
+      "dest": "public/images/reviews/lic-6-2.webp",
+      "width": 600,
+      "height": 800,
+      "bytes": 122776,
+      "sha256": "84922e9db8fba51f77ce6ff7cfc05b2d94a940b4114e78c7861d34178be7311d"
+    },
+    {
+      "reviewId": "lic-6",
+      "author": "Isabelle Lemay",
+      "reviewDate": "2024-11-24",
+      "index": 3,
+      "sourceUrl": "https://img-us.aosomcdn.com/thumbnail/680/n0/110_comment/2025/05/08/pnC3d9196aede8f84.jpg.webp",
+      "dest": "public/images/reviews/lic-6-3.webp",
+      "width": 600,
+      "height": 800,
+      "bytes": 112054,
+      "sha256": "7f9d459a5b9e4bf1bfc0362fccbab9a79728f87d3ae6e3f732c4cfc394effb44"
+    },
+    {
+      "reviewId": "lic-7",
+      "author": "Anonymous Customer",
+      "reviewDate": "2024-11-24",
+      "index": 1,
+      "sourceUrl": "https://img-us.aosomcdn.com/thumbnail/680/n0/110_comment/2024/11/24/Ss02d31935f962c51.jpg.webp",
+      "dest": "public/images/reviews/lic-7-1.webp",
+      "width": 600,
+      "height": 800,
+      "bytes": 117660,
+      "sha256": "24ac2ea93c62e151dc0ee8973900c30390e9269e63e0c534a8c9a71ae330ca31"
+    }
+  ]
+}

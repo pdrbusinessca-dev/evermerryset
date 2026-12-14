@@ -1,0 +1,380 @@
+diff --git a/docs/LAUNCH_CHECKLIST.md b/docs/LAUNCH_CHECKLIST.md
+index fd066e3..30fc3de 100644
+--- a/docs/LAUNCH_CHECKLIST.md
++++ b/docs/LAUNCH_CHECKLIST.md
+@@ -32,7 +32,8 @@
+ - [ ] Add product photos in Shopify (drag the files in docs or the site's public/images into each product): checkout
+       currently shows placeholder thumbnails. The website already shows its own photos.
+ - [ ] Shipping weights are blank: check that the Canada Standard / Express rates and Local delivery don't depend on weight.
+-- [ ] Red Velvet Christmas Tree Skirt: confirm the price, then create it (tag `evermerry`, `evermerry:accessory`).
++- [x] Red Velvet Christmas Tree Skirt created in Shopify (CAD 9.90, product 15798188277984, variant 69728954712288).
++- [ ] Ornament set and star topper still have no photo in Shopify (checkout shows a placeholder thumbnail for them); the skirt has one.
+ - [ ] Set the production environment variables listed in docs/SHOPIFY_SETUP.md (private Storefront token).
+ - [ ] Optional: place one test order with Shopify Payments test mode or a 100%-off test code, then refund/cancel,
+       to see the Purchase event and order flow end to end (not done: payment settings were not changed).
+diff --git a/docs/SHOPIFY_SETUP.md b/docs/SHOPIFY_SETUP.md
+index 359e056..2cf43ef 100644
+--- a/docs/SHOPIFY_SETUP.md
++++ b/docs/SHOPIFY_SETUP.md
+@@ -12,9 +12,11 @@
+   | | | 7 ft | 69728074531040 | CAD 83.90 |
+   | Christmas Ornament Set (`christmas-ornament-set`) | 15798053765344 | Default | 69728077250784 | CAD 16.90 |
+   | Illuminated Christmas Tree Star Topper (`illuminated-christmas-tree-star-topper`) | 15798054486240 | Default | 69728080494816 | CAD 14.90 |
++  | Red Velvet Christmas Tree Skirt (`red-velvet-christmas-tree-skirt`) | 15798188277984 | Default | 69728954712288 | CAD 9.90 |
+ 
+-  Tags: all `evermerry`; accessories also `evermerry:accessory` (the site's product query). The Red Velvet Christmas
+-  Tree Skirt is not created: its price is pending.
++  Tags: all `evermerry`; accessories also `evermerry:accessory` (the site's product query). The skirt was created on
++  13 Dec 2026 (owner's price CAD 9.90, red only), with the owner's photo, Active, published only to Evermerry Headless,
++  inventory not tracked. The site shows accessories in its own order: ornament set, star topper, tree skirt.
+ - **Discount MERRY5** created: amount off order, 5%, customer segment "Customers who haven't purchased", one use per
+   customer, no end date, no minimum. Verified in Shopify's checkout: $82.80 → −$4.14.
+ - **Cart**: every add / quantity / remove / discount is a Storefront Cart API call (server actions in
+diff --git a/src/components/cart/cart-upsell.tsx b/src/components/cart/cart-upsell.tsx
+index 73a6bd3..8beef06 100644
+--- a/src/components/cart/cart-upsell.tsx
++++ b/src/components/cart/cart-upsell.tsx
+@@ -8,7 +8,7 @@ import { formatPrice } from "@/lib/format";
+ import { useCatalog } from "@/components/providers/catalog-provider";
+ import { AccessoryIcon } from "@/components/product/accessory-icon";
+ 
+-type Note = { tone: "ok" | "error"; text: string };
++type Note = { tone: "ok" | "error"; text: string; variantId: string };
+ 
+ /**
+  * "Complete Your Christmas Look": the real accessory products (catalog, or
+@@ -21,7 +21,7 @@ type Note = { tone: "ok" | "error"; text: string };
+ export function CartUpsell({ compact = false }: { compact?: boolean }) {
+   const lines = useCartLines();
+   const { products } = useCatalog();
+-  const [note, setNote] = useState<Note | null>(null);
++  const [rawNote, setNote] = useState<Note | null>(null);
+   const [busy, setBusy] = useState<string | null>(null);
+   const inFlight = useRef(false);
+   const noteRef = useRef<HTMLParagraphElement>(null);
+@@ -30,6 +30,8 @@ export function CartUpsell({ compact = false }: { compact?: boolean }) {
+     (p) => p.kind === "accessory" && p.availableForSale && p.variants[0]?.availableForSale && !lines.some((l) => l.variantId === p.variants[0].id),
+   );
+   const titleId = compact ? "upsell-title-drawer" : "upsell-title";
++  // An "added" confirmation is only true while that item is still in the cart.
++  const note = rawNote && (rawNote.tone === "error" || lines.some((l) => l.variantId === rawNote.variantId)) ? rawNote : null;
+ 
+   async function add(id: string, title: string, cents: number, productId: string) {
+     if (inFlight.current) return;
+@@ -40,7 +42,7 @@ export function CartUpsell({ compact = false }: { compact?: boolean }) {
+     inFlight.current = false;
+     setBusy(null);
+     if (!r.ok) {
+-      setNote({ tone: "error", text: r.message ?? `${title} couldn't be added. Please try again.` });
++      setNote({ tone: "error", text: r.message ?? `${title} couldn't be added. Please try again.`, variantId: id });
+       return;
+     }
+     trackMeta("AddToCart", {
+@@ -51,7 +53,7 @@ export function CartUpsell({ compact = false }: { compact?: boolean }) {
+       productIds: [metaContentId(productId)],
+       numItems: 1,
+     });
+-    setNote({ tone: "ok", text: `${title} added to your cart.` });
++    setNote({ tone: "ok", text: `${title} added to your cart.`, variantId: id });
+     requestAnimationFrame(() => noteRef.current?.focus());
+   }
+ 
+diff --git a/src/components/landing/offer.tsx b/src/components/landing/offer.tsx
+index 42c29ae..3f23387 100644
+--- a/src/components/landing/offer.tsx
++++ b/src/components/landing/offer.tsx
+@@ -82,11 +82,13 @@ export function Offer({
+ 
+   const toggle = (handle: string) => setExtras((e) => (e.includes(handle) ? e.filter((h) => h !== handle) : [...e, handle]));
+ 
+-  // ViewContent once, when the offer is first seen.
++  // ViewContent once, when the offer is first really seen: 30% of the section visible, or the section
++  // filling 30% of the screen (a tall section can never be 30% visible on a short screen).
+   useEffect(() => {
+     if (!sectionRef.current) return;
+     const io = new IntersectionObserver(([e]) => {
+-      if (e.isIntersecting && !viewed.current) {
++      const seen = e.intersectionRatio >= 0.3 || e.intersectionRect.height >= 0.3 * (e.rootBounds?.height ?? window.innerHeight);
++      if (e.isIntersecting && seen && !viewed.current) {
+         viewed.current = true;
+         trackMeta("ViewContent", {
+           value: variant.price.amountCents / 100,
+@@ -96,7 +98,7 @@ export function Offer({
+           productIds: [metaContentId(tree.id)],
+         });
+       }
+-    }, { threshold: 0.3 });
++    }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
+     io.observe(sectionRef.current);
+     return () => io.disconnect();
+   }, [variant, tree]);
+diff --git a/src/lib/commerce/catalog.ts b/src/lib/commerce/catalog.ts
+index fe5f849..803fe7e 100644
+--- a/src/lib/commerce/catalog.ts
++++ b/src/lib/commerce/catalog.ts
+@@ -117,8 +117,18 @@ function accessories(): Product[] {
+       description: "Complete the top of your Christmas tree with an elegant illuminated star.",
+       alt: "A glowing star-shaped topper on top of a Christmas tree",
+     },
++    {
++      // Owner, 13 Dec 2026: CAD $9.90, red only. Photo supplied by the owner.
++      handle: "red-velvet-christmas-tree-skirt",
++      title: "Red Velvet Christmas Tree Skirt",
++      price: 990,
++      description:
++        "Elegant red velvet Christmas tree skirt featuring decorative gold trim and matching gold ribbon details. Designed to beautifully cover the base of the Christmas tree and complete the festive decoration.",
++      alt: "A scalloped red velvet tree skirt with gold trim and gold ribbon bows under a decorated Christmas tree",
++      image: { file: "red-velvet-christmas-tree-skirt.jpg", width: 768, height: 768 },
++    },
+   ];
+-  return items.map(({ handle, title, price, description, alt }) => ({
++  return items.map(({ handle, title, price, description, alt, image }: (typeof items)[number] & { image?: { file: string; width: number; height: number } }) => ({
+     handle,
+     id: `local:${handle}`,
+     kind: "accessory" as const,
+@@ -134,7 +144,7 @@ function accessories(): Product[] {
+         availableForSale: true,
+       },
+     ],
+-    images: [{ src: `/images/accessories/${handle}.webp`, alt, width: 640, height: 640 }],
++    images: [image ? { src: `/images/accessories/${image.file}`, alt, width: image.width, height: image.height } : { src: `/images/accessories/${handle}.webp`, alt, width: 640, height: 640 }],
+     specs: [],
+     pendingConfirmation: true,
+     availableForSale: true,
+diff --git a/src/lib/commerce/index.ts b/src/lib/commerce/index.ts
+index 0bb8d8d..e3cc7c9 100644
+--- a/src/lib/commerce/index.ts
++++ b/src/lib/commerce/index.ts
+@@ -21,18 +21,34 @@ const localProvider: CommerceProvider = {
+ /**
+  * Shopify is the source of truth for what can be bought: product and variant
+  * IDs, titles, prices and availability. The site's confirmed product facts
+- * (dimensions, lighting figures, what's included, photos) fill in only where
+- * Shopify has nothing for that product or variant, matched by handle and
+- * variant title. A price or availability is never taken from the local catalog.
++ * (dimensions, lighting figures, what's included) fill in only where Shopify
++ * has nothing for that product or variant, matched by handle and variant title.
++ * Photos: the site's own copies are used when it has them (Shopify's otherwise). A price or availability is never taken from the local catalog.
+  */
++/** Shopify handles that differ from the site's handle for the same product. */
++const HANDLE_ALIASES: Record<string, string> = { "illuminated-christmas-tree-star-topper": "illuminated-star-tree-topper" };
++const localHandle = (handle: string) => HANDLE_ALIASES[handle] ?? handle;
++
++/** Accessories always show in the site's order (catalog order); anything unknown follows, by title. */
++function sortAccessories(products: Product[]): Product[] {
++  const rank = (p: Product) => {
++    const i = catalog.findIndex((c) => c.handle === localHandle(p.handle));
++    return i === -1 ? Number.MAX_SAFE_INTEGER : i;
++  };
++  const trees = products.filter((p) => p.kind !== "accessory");
++  const extras = products.filter((p) => p.kind === "accessory").sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title));
++  return [...trees, ...extras];
++}
++
+ export function withSiteFacts(p: Product): Product {
+-  const local = catalog.find((c) => c.handle === p.handle);
++  const local = catalog.find((c) => c.handle === localHandle(p.handle));
+   if (!local) return p;
+   const shopifySpecs = p.specs.some((s) => s.value !== null);
+   return {
+     ...p,
+     description: p.description ?? local.description,
+-    images: p.images.length ? p.images : local.images,
++    // The site's own copies of the owner's photos come first (same pictures, served locally); Shopify's are the fallback.
++    images: local.images.length ? local.images : p.images,
+     specs: shopifySpecs ? p.specs : local.specs,
+     pendingConfirmation: p.pendingConfirmation || local.pendingConfirmation,
+     variants: p.variants.map((v) => {
+@@ -45,7 +61,7 @@ export function withSiteFacts(p: Product): Product {
+ const shopifyWithFacts: CommerceProvider = {
+   name: "shopify",
+   async getProducts() {
+-    return (await shopifyProvider.getProducts()).map(withSiteFacts);
++    return sortAccessories((await shopifyProvider.getProducts()).map(withSiteFacts));
+   },
+   async getProduct(handle) {
+     const p = await shopifyProvider.getProduct(handle);
+diff --git a/tests/e2e.py b/tests/e2e.py
+index 0bc5a70..6a5835e 100644
+--- a/tests/e2e.py
++++ b/tests/e2e.py
+@@ -403,7 +403,7 @@ with sync_playwright() as p:
+         check("Add optional finishing touches to your Christmas tree." in sec.inner_text(), f"{vw}px accessories intro text")
+         y_size = offer.get_by_role("radio", name="Standard 6 ft").locator("xpath=..").bounding_box()["y"]
+         check(sec.bounding_box()["y"] > y_size, f"{vw}px accessories sit below the size selector")
+-        check(boxes.count() == 2 and all(not boxes.nth(k).is_checked() for k in range(2)) and offer.locator("[data-accessory=natural-decorative-pine-cones]").count() == 0 and offer.locator("[data-accessory=warm-white-led-string-lights]").count() == 0, f"{vw}px two accessory toggles (no pine cone or LED lights upsell: both come with the tree), none preselected")
++        check(boxes.count() == 3 and all(not boxes.nth(k).is_checked() for k in range(3)) and [offer.locator("[data-accessory]").nth(k).get_attribute("data-accessory") for k in range(3)] == ["christmas-ornament-set", "illuminated-star-tree-topper", "red-velvet-christmas-tree-skirt"] and offer.locator("[data-accessory=natural-decorative-pine-cones]").count() == 0 and offer.locator("[data-accessory=warm-white-led-string-lights]").count() == 0, f"{vw}px three accessory toggles in order, skirt third (no pine cone or LED lights upsell: both come with the tree), none preselected")
+         for h, (name, pr) in ACC.items():
+             card = offer.locator(f"[data-accessory={h}]")
+             t = card.inner_text()
+@@ -697,8 +697,8 @@ with sync_playwright() as p:
+         fp.goto(BASE + "/", wait_until="networkidle")
+         fp.evaluate("document.querySelector('#accessories-title').scrollIntoView({block:'center'})"); fp.wait_for_timeout(900)
+         fl = fp.evaluate("""() => [...document.querySelectorAll('#offer .float-item')].map(e => { const c = getComputedStyle(e); return [c.animationName, c.animationDelay, c.animationDuration]; })""")
+-        check(len(fl) == 2 and all(n.startswith("em-float") for n, _, _ in fl) and len({d for _, d, _ in fl}) == 2 and all(du == "3.6s" for _, _, du in fl),
+-              f"{vw}px both accessory cards float on one 3.6s rhythm with staggered phases")
++        check(len(fl) == 3 and all(n.startswith("em-float") for n, _, _ in fl) and len({d for _, d, _ in fl}) == 3 and all(du == "3.6s" for _, _, du in fl),
++              f"{vw}px all three accessory cards float on one 3.6s rhythm with staggered phases")
+         t1 = fp.evaluate("getComputedStyle(document.querySelector('#offer .float-item')).transform"); fp.wait_for_timeout(700)
+         t2 = fp.evaluate("getComputedStyle(document.querySelector('#offer .float-item')).transform")
+         m = [float(x) for x in t2.replace("matrix(", "").rstrip(")").split(",")] if t2.startswith("matrix(") else [1, 0, 0, 1, 0, 0]
+diff --git a/tests/polish_check.py b/tests/polish_check.py
+index dbecebb..7814241 100644
+--- a/tests/polish_check.py
++++ b/tests/polish_check.py
+@@ -6,6 +6,7 @@ def ok(c, m): res.append(("PASS " if c else "FAIL ") + m)
+ INIT = "if (window===window.top) localStorage.setItem('em_consent_v1', JSON.stringify({analytics:false,advertising:false,decidedAt:'test'}))"
+ T6, T7 = "local:premium-christmas-tree:6ft", "local:premium-christmas-tree:7ft"
+ ORN, STAR = "local:christmas-ornament-set:default", "local:illuminated-star-tree-topper:default"
++SKIRT = "local:red-velvet-christmas-tree-skirt:default"
+ WIDTHS = ((1440, 900), (1024, 768), (768, 1024), (430, 932), (390, 844), (375, 812))
+ 
+ # 1. Social metadata in the raw HTML (no JavaScript).
+@@ -79,13 +80,21 @@ with sync_playwright() as pw:
+     for lines, want, label in (([{"variantId": T6, "quantity": 1}], "$67.90", "6 ft"), ([{"variantId": T7, "quantity": 1}], "$83.90", "7 ft"),
+                                ([{"variantId": T6, "quantity": 1}, {"variantId": ORN, "quantity": 1}], "$84.80", "6 ft + ornament set"),
+                                ([{"variantId": T6, "quantity": 1}, {"variantId": ORN, "quantity": 1}, {"variantId": STAR, "quantity": 1}], "$99.70", "6 ft + both accessories"),
+-                               ([{"variantId": T7, "quantity": 1}, {"variantId": ORN, "quantity": 1}, {"variantId": STAR, "quantity": 1}], "$115.70", "7 ft + both accessories")):
++                               ([{"variantId": T7, "quantity": 1}, {"variantId": ORN, "quantity": 1}, {"variantId": STAR, "quantity": 1}], "$115.70", "7 ft + ornaments + star"),
++                               ([{"variantId": T6, "quantity": 1}, {"variantId": SKIRT, "quantity": 1}], "$77.80", "6 ft + tree skirt"),
++                               ([{"variantId": T6, "quantity": 1}, {"variantId": SKIRT, "quantity": 3}], "$97.60", "6 ft + 3 tree skirts"),
++                               ([{"variantId": T6, "quantity": 1}, {"variantId": ORN, "quantity": 1}, {"variantId": STAR, "quantity": 1}, {"variantId": SKIRT, "quantity": 1}], "$109.60", "6 ft + all three accessories"),
++                               ([{"variantId": T7, "quantity": 1}, {"variantId": ORN, "quantity": 1}, {"variantId": STAR, "quantity": 1}, {"variantId": SKIRT, "quantity": 1}], "$125.60", "7 ft + all three accessories")):
+         ctx, p = cart_page(1440, 900, lines); ok(sub(p) == want, f"cart {label}: subtotal {sub(p)}"); ctx.close()
+     for vw, vh in WIDTHS:
+         ctx, p = cart_page(vw, vh, [{"variantId": T6, "quantity": 1}])
+         body = p.locator("main").inner_text()
+         up = p.get_by_test_id("cart-upsell")
+-        ok("Complete Your Christmas Look" in up.inner_text() and "Add the finishing touches to your Christmas tree." in up.inner_text() and up.get_by_test_id("upsell-add").count() == 2, f"{vw}px upsell heading, copy, two accessories")
++        ok("Complete Your Christmas Look" in up.inner_text() and "Add the finishing touches to your Christmas tree." in up.inner_text() and up.get_by_test_id("upsell-add").count() == 3, f"{vw}px upsell heading, copy, three accessories")
++        names = [n.strip() for n in up.locator("li .font-semibold.text-ink").all_inner_texts()]
++        ok(names == ["Christmas Ornament Set", "Illuminated Christmas Tree Star Topper", "Red Velvet Christmas Tree Skirt"] and "$9.90" in up.inner_text(), f"{vw}px upsell order and skirt price: {names}")
++        sk = up.locator("li", has_text="Red Velvet Christmas Tree Skirt").locator("img")
++        ok(sk.count() == 1 and "red-velvet-christmas-tree-skirt.jpg" in (sk.get_attribute("src") or "") and sk.evaluate("i => i.complete && i.naturalWidth > 0"), f"{vw}px skirt shows its own photo")
+         ok("LED" not in up.inner_text() and "Pine" not in up.inner_text() and "Bundle" not in body, f"{vw}px no LED lights or pine cone upsell, no bundle")
+         btn = p.get_by_role("button", name="Continue to Checkout")
+         ok(btn.count() == 1 and p.get_by_test_id("checkout-secure").inner_text().strip() == "Secure checkout powered by Shopify." and btn.get_attribute("aria-describedby") == "checkout-secure", f"{vw}px CTA and the Shopify line beneath it")
+@@ -101,11 +110,19 @@ with sync_playwright() as pw:
+         ok(len(cart) == 2 and all(l["quantity"] == 1 for l in cart), f"{vw}px double click adds the accessory once {cart}")
+         note = p.get_by_test_id("upsell-note")
+         ok(note.is_visible() and "added to your cart." in note.inner_text() and p.evaluate("document.activeElement?.dataset.testid") == "upsell-note", f"{vw}px visible confirmation, focused: {note.inner_text()!r}")
+-        ok(p.get_by_test_id("upsell-add").count() == 1, f"{vw}px accessory in the cart is no longer offered")
++        ok(p.get_by_test_id("upsell-add").count() == 2, f"{vw}px accessory in the cart is no longer offered")
+         # Keyboard: Tab to the remaining Add button and press Enter.
+-        p.get_by_test_id("upsell-add").first.focus(); p.keyboard.press("Enter"); p.wait_for_timeout(500)
++        for _ in range(2):
++            p.get_by_test_id("upsell-add").first.focus(); p.keyboard.press("Enter"); p.wait_for_timeout(500)
+         cart = json.loads(p.evaluate("localStorage.getItem('em_cart_v1')"))
+-        ok(len(cart) == 3 and p.get_by_test_id("cart-upsell").count() == 0 and note.is_visible() and sub(p) == "$99.70", f"{vw}px keyboard add: both accessories, upsell gone, confirmation kept, {sub(p)}")
++        ok(len(cart) == 4 and p.get_by_test_id("cart-upsell").count() == 0 and note.is_visible() and sub(p) == "$109.60", f"{vw}px keyboard adds: all three accessories, upsell gone, confirmation kept, {sub(p)}")
++        # The skirt is its own line: quantity up, then removed.
++        skl = p.locator("li[data-line]", has_text="Red Velvet Christmas Tree Skirt")
++        skl.get_by_role("button", name="Increase quantity").click(); p.wait_for_timeout(300)
++        ok(sub(p) == "$119.50", f"{vw}px skirt quantity 2: {sub(p)}")
++        skl.get_by_role("button", name="Remove").click(); p.wait_for_timeout(400)
++        ok(sub(p) == "$99.70" and p.get_by_test_id("upsell-add").count() == 1, f"{vw}px skirt removed: {sub(p)}, offered again")
++        ok(not p.get_by_test_id("upsell-note").is_visible() or "Red Velvet" not in p.get_by_test_id("upsell-note").inner_text(), f"{vw}px no stale 'added' message for the removed skirt")
+         ok(not p.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{vw}px cart: no horizontal overflow")
+         if vw in (1440, 390):
+             p.evaluate("scrollTo(0,0)"); p.screenshot(path=f"tests/screenshots/cart-polish-{vw}.png", full_page=True)
+diff --git a/tests/shopify_journey.py b/tests/shopify_journey.py
+index feb6150..026af0c 100644
+--- a/tests/shopify_journey.py
++++ b/tests/shopify_journey.py
+@@ -29,7 +29,14 @@ with sync_playwright() as pw:
+     p.goto(B + "/", wait_until="networkidle")
+     accs = p.locator("#offer [data-accessory]")
+     names = [accs.nth(i).get_attribute("data-accessory") for i in range(accs.count())]
+-    ok(names == ["christmas-ornament-set", "illuminated-christmas-tree-star-topper"], f"accessories from Shopify, no LED lights or pine cones: {names}")
++    ok(names == ["christmas-ornament-set", "illuminated-christmas-tree-star-topper", "red-velvet-christmas-tree-skirt"], f"accessories from Shopify in the site's order, skirt third, no LED lights or pine cones: {names}")
++    skirt = p.locator("#offer [data-accessory=red-velvet-christmas-tree-skirt]")
++    ok("$9.90" in skirt.inner_text() and "Red Velvet Christmas Tree Skirt" in skirt.inner_text(), "skirt card: name and Shopify price $9.90")
++    simg = skirt.locator("img")
++    ok(simg.count() == 1 and simg.evaluate("i => i.complete && i.naturalWidth > 0") and "red-velvet-christmas-tree-skirt.jpg" in (simg.get_attribute("src") or ""), f"skirt card shows its photo: {(simg.get_attribute('src') or '')[:90]}")
++    star_img = p.locator("#offer [data-accessory=illuminated-christmas-tree-star-topper] img")
++    ok(star_img.count() == 1, "star topper shows its photo in Shopify mode (handle alias)")
++    ok(not p.locator("#offer [data-accessory]").nth(2).locator("input").is_checked(), "skirt not preselected")
+     p.locator("#size-select label").nth(1).click(); p.wait_for_timeout(200)
+     ok("$83.90" in p.locator("#tree-price").inner_text(), "7 ft price from Shopify $83.90")
+     p.locator("#size-select label").nth(0).click(); p.wait_for_timeout(200)
+@@ -41,6 +48,9 @@ with sync_playwright() as pw:
+              ("6 ft + star topper", 0, ("illuminated-christmas-tree-star-topper",), "$82.80"),
+              ("6 ft + both accessories", 0, ("christmas-ornament-set", "illuminated-christmas-tree-star-topper"), "$99.70"),
+              ("7 ft + ornament set", 1, ("christmas-ornament-set",), "$100.80"), ("7 ft + star topper", 1, ("illuminated-christmas-tree-star-topper",), "$98.80"),
++             ("6 ft + tree skirt", 0, ("red-velvet-christmas-tree-skirt",), "$77.80"),
++             ("6 ft + all three accessories", 0, ("christmas-ornament-set", "illuminated-christmas-tree-star-topper", "red-velvet-christmas-tree-skirt"), "$109.60"),
++             ("7 ft + all three accessories", 1, ("christmas-ornament-set", "illuminated-christmas-tree-star-topper", "red-velvet-christmas-tree-skirt"), "$125.60"),
+              ("7 ft + both accessories", 1, ("christmas-ornament-set", "illuminated-christmas-tree-star-topper"), "$115.70")]
+     for name, size, accessories, want in cases:
+         ctx, p = page()
+@@ -61,15 +71,22 @@ with sync_playwright() as pw:
+             p.wait_for_timeout(300); p.wait_for_function("!document.querySelector('[aria-busy=true]')", timeout=20000); p.wait_for_timeout(300)
+         p.get_by_test_id("upsell-add").first.click(); settle()
+         ok(sub() == "$84.80", f"{tag} upsell adds the ornament set through Shopify: {sub()}")
+-        ok(p.get_by_test_id("upsell-note").is_visible() and "added to your cart." in p.get_by_test_id("upsell-note").inner_text() and p.get_by_test_id("upsell-add").count() == 1, f"{tag} visible confirmation; added accessory no longer offered")
++        ok(p.get_by_test_id("upsell-note").is_visible() and "added to your cart." in p.get_by_test_id("upsell-note").inner_text() and p.get_by_test_id("upsell-add").count() == 2, f"{tag} visible confirmation; added accessory no longer offered")
+         p.get_by_test_id("upsell-add").first.click(); settle()
+-        ok(sub() == "$99.70" and p.get_by_test_id("cart-upsell").count() == 0, f"{tag} both accessories: {sub()}, upsell gone")
++        ok(sub() == "$99.70" and p.get_by_test_id("upsell-add").count() == 1 and "Red Velvet Christmas Tree Skirt" in p.get_by_test_id("cart-upsell").inner_text(), f"{tag} star topper added: {sub()}; skirt still offered")
++        p.get_by_test_id("upsell-add").first.click(); settle()
++        ok(sub() == "$109.60" and p.get_by_test_id("cart-upsell").count() == 0, f"{tag} tree skirt added through Shopify: {sub()}, upsell gone")
+         p.reload(wait_until="networkidle"); p.wait_for_selector("[data-testid=cart-subtotal]", timeout=20000)
+-        ok(sub() == "$99.70", f"{tag} cart persists after reload (Shopify cart via cookie): {sub()}")
++        ok(sub() == "$109.60", f"{tag} cart persists after reload (Shopify cart via cookie): {sub()}")
+         tree = p.locator("li[data-line=tree]")
+         tree.get_by_role("button", name="Increase quantity").click(); settle()
+-        ok(sub() == "$167.60", f"{tag} quantity 2 × 6 ft: {sub()} (expected $167.60)")
++        ok(sub() == "$177.50", f"{tag} quantity 2 × 6 ft: {sub()} (expected $177.50)")
+         tree.get_by_role("button", name="Decrease quantity").click(); settle()
++        sk = p.locator("li[data-line=accessory]", has_text="Red Velvet Christmas Tree Skirt")
++        sk.get_by_role("button", name="Increase quantity").click(); settle()
++        ok(sub() == "$119.50", f"{tag} skirt quantity 2 through Shopify: {sub()} (expected $119.50)")
++        sk.get_by_role("button", name=re.compile("^Remove")).click(); settle()
++        ok(sub() == "$99.70" and p.get_by_test_id("upsell-add").count() == 1, f"{tag} skirt removed: {sub()}, offered again")
+         p.locator("li[data-line=accessory]", has_text="Christmas Ornament Set").get_by_role("button", name=re.compile("^Remove")).click(); settle()
+         ok(sub() == "$82.80" and p.locator("li[data-line]").count() == 2, f"{tag} remove ornament set: {sub()}")
+         code = p.get_by_test_id("discount-code")
+@@ -93,5 +110,26 @@ with sync_playwright() as pw:
+             fh.write(url)
+         ok(not p.errs or all("myshopify" in e or "shopify" in e.lower() for e in p.errs), f"{tag} no site errors {p.errs[:3]}")
+         ctx.close()
++    # 6 ft + tree skirt: read the cart back from Shopify's API, then hand over to checkout.
++    import json, ssl, urllib.parse, urllib.request
++    ctx, p = page()
++    add_from_offer(p, 0, ("red-velvet-christmas-tree-skirt",))
++    p.goto(B + "/cart", wait_until="networkidle"); p.wait_for_selector("[data-testid=cart-subtotal]", timeout=20000)
++    ok(p.get_by_test_id("cart-subtotal").inner_text() == "$77.80", f"6 ft + skirt cart page subtotal {p.get_by_test_id('cart-subtotal').inner_text()}")
++    cid = urllib.parse.unquote([c for c in ctx.cookies() if c["name"] == "em_cart"][0]["value"])
++    api = f"https://{os.environ['SHOPIFY_STORE_DOMAIN']}/api/{os.environ['SHOPIFY_API_VERSION']}/graphql.json"
++    q = {"query": "query($id:ID!){cart(id:$id){cost{subtotalAmount{amount currencyCode}} lines(first:10){nodes{quantity cost{amountPerQuantity{amount currencyCode}} merchandise{... on ProductVariant{id product{title}}}}}}}", "variables": {"id": cid}}
++    req = urllib.request.Request(api, json.dumps(q).encode(), {"Content-Type": "application/json", "X-Shopify-Storefront-Access-Token": os.environ["SHOPIFY_STOREFRONT_ACCESS_TOKEN"]})
++    cart = json.load(urllib.request.urlopen(req, context=ssl.create_default_context(cafile="/root/.ccr/ca-bundle.crt"), timeout=30))["data"]["cart"]
++    lines = {l["merchandise"]["product"]["title"]: (l["merchandise"]["id"], l["cost"]["amountPerQuantity"]["amount"], l["quantity"]) for l in cart["lines"]["nodes"]}
++    ok(lines.get("Red Velvet Christmas Tree Skirt") == ("gid://shopify/ProductVariant/69728954712288", "9.9", 1), f"Shopify's cart line: skirt variant 69728954712288 at 9.90 × 1 {lines.get('Red Velvet Christmas Tree Skirt')}")
++    ok(cart["cost"]["subtotalAmount"] == {"amount": "77.8", "currencyCode": "CAD"}, f"Shopify's cart subtotal {cart['cost']['subtotalAmount']}")
++    handoff = []
++    p.route(re.compile(r"https://cahsne-1g\.myshopify\.com/.*"), lambda r: (handoff.append(r.request.url), r.fulfill(status=200, content_type="text/html", body="<p>captured</p>")))
++    p.get_by_test_id("checkout").click(); p.wait_for_timeout(8000)
++    ok(handoff and handoff[0].startswith("https://cahsne-1g.myshopify.com/cart/c/"), "6 ft + skirt: checkout hands over to Shopify")
++    with open("/tmp/sf/handoff-skirt.txt", "w") as fh:
++        fh.write(handoff[0] if handoff else "")
++    ctx.close()
+     b.close()
+ print("\n".join(res)); print(sum(r.startswith("FAIL") for r in res), "failures")
+diff --git a/tests/showcase_check.py b/tests/showcase_check.py
+index 95b4e3d..e963371 100644
+--- a/tests/showcase_check.py
++++ b/tests/showcase_check.py
+@@ -65,10 +65,10 @@ with sync_playwright() as pw:
+         body = p.locator("body").inner_text()
+         ok("one step closer to bringing Christmas home" in body, f"{vw}px cart reassurance copy")
+         up = p.get_by_test_id("cart-upsell")
+-        ok(up.count() == 1 and "Complete Your Christmas Look" in up.inner_text() and up.get_by_test_id("upsell-add").count() == 2 and "Pine" not in up.inner_text() and "LED String" not in up.inner_text(), f"{vw}px upsell lists the two accessories")
++        ok(up.count() == 1 and "Complete Your Christmas Look" in up.inner_text() and up.get_by_test_id("upsell-add").count() == 3 and "Pine" not in up.inner_text() and "LED String" not in up.inner_text() and "Red Velvet Christmas Tree Skirt" in up.inner_text(), f"{vw}px upsell lists the three accessories")
+         up.get_by_test_id("upsell-add").first.click(); p.wait_for_timeout(300)
+         cart = json.loads(p.evaluate("localStorage.getItem('em_cart_v1')"))
+-        ok(len(cart) == 2 and p.get_by_test_id("upsell-add").count() == 1, f"{vw}px one-click add puts the accessory in the cart")
++        ok(len(cart) == 2 and p.get_by_test_id("upsell-add").count() == 2, f"{vw}px one-click add puts the accessory in the cart")
+         ok(p.get_by_test_id("discount-code").count() == 1 and p.get_by_test_id("first-order-offer").count() == 0, f"{vw}px discount field present; offer popup off until verified")
+         ok("To be confirmed" not in body, f"{vw}px no placeholder text in the cart")
+         ok(not p.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{vw}px cart: no horizontal overflow")
