@@ -66,7 +66,7 @@ export function ChristmasDelivery() {
               Your Christmas Tree, Delivered Faster.
             </h2>
             <p className="mt-4 max-w-[46ch] text-[1.0625rem] leading-relaxed text-ink">
-              Still looking for your Christmas tree? EverMerry makes it easy. FREE Standard Delivery across Toronto in {standardWindow}, with Express Same-Day for eligible Toronto orders placed before {sd.cutoffLabel}.
+              Still looking for your Christmas tree? EverMerry makes it easy. FREE Standard Delivery across Toronto in {standardWindow}, with Express Local Delivery ($12.00) for eligible local orders, every day through December 22, 2026.
             </p>
             <p className="mt-4 flex items-start gap-2.5 font-medium text-pine">
               <span aria-hidden className="mt-[0.55rem] size-1.5 shrink-0 rotate-45 bg-candle" />

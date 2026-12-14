@@ -106,7 +106,7 @@ export function Features({ tree }: { tree: Product }) {
   const heights = sizes.map((s) => s.dimensions?.match(/× ([\d.]+)"$/)?.[1]).filter(Boolean) as string[];
   const toronto = site.delivery.find((d) => d.region === deliveryServices.freeStandardRegion);
   const deliveryNote = toronto?.sameDay
-    ? `FREE Standard Delivery across ${deliveryServices.freeStandardRegion} in ${standardWindow}. Express Same-Day for eligible addresses ordering before ${deliveryServices.sameDay.cutoffLabel}.`
+    ? `FREE Standard Delivery across ${deliveryServices.freeStandardRegion} in ${standardWindow}. Express Local Delivery ($12.00) for eligible addresses, same day when ordered before ${deliveryServices.sameDay.cutoffLabel}.`
     : "Delivery options are shown at checkout.";
 
   return (

@@ -10,13 +10,13 @@ import { PageHeader } from "@/components/ui/page-header";
 import { DeliveryEstimator } from "@/components/product/delivery-estimator";
 import { DeliveryEstimates } from "@/components/content/delivery-estimates";
 
-const description = "FREE Standard Delivery across Toronto in 1–3 business days, plus Express Same-Day for eligible Toronto orders placed before 12:00 PM.";
+const description = "FREE Standard Delivery across Toronto in 1–3 business days, plus Express Local Delivery ($12.00) every day through December 22, 2026.";
 export const metadata: Metadata = { title: "Delivery", description, ...pageSeo("/delivery", "Delivery", description) };
 
 export default function DeliveryPage() {
   return (
     <Container className="py-10 sm:py-16">
-      <PageHeader title="Delivery" lede="FREE Standard Delivery across Toronto in 1–3 business days. Express Same-Day Delivery for eligible Toronto orders placed before 12:00 PM (Toronto time). Delivery options and costs are confirmed at checkout." />
+      <PageHeader title="Delivery" lede="FREE Standard Delivery across Toronto in 1–3 business days. Express Local Delivery for $12.00: order before 12:00 PM (Toronto time) for delivery by 8:00 PM the same day, or at or after 12:00 PM for delivery by 12:00 PM the following day. Every day, including Sundays, through December 22, 2026. All prices in CAD; taxes are calculated at checkout. Delivery options and costs are confirmed at checkout." />
       <div className="mt-10 max-w-3xl">
         <DeliveryEstimates />
       </div>

@@ -23,7 +23,9 @@ const std = deliveryServices.standard;
 /** "1–3 business days" */
 export const standardWindow = `${std.minDays}–${std.maxDays} business days`;
 /** The one same-day promise, always with its conditions. */
-export const sameDayPromise = `Express Same-Day Delivery: order before ${sd.cutoffLabel} (Toronto time) for delivery by ${sd.deliverByLabel} the same day. Eligible ${sd.region} addresses only, subject to operational availability`;
+/** Express Local Delivery charge, CAD before tax (owner, 14 Dec 2026 16:52). Must match the Shopify Local Delivery rate. */
+export const expressPrice = "$12.00";
+export const sameDayPromise = `Express Local Delivery (${expressPrice}): order before ${sd.cutoffLabel} (Toronto time) for delivery by ${sd.deliverByLabel} the same day. Eligible local delivery areas only, subject to operational availability`;
 /**
  * What applies at or after the cutoff (owner, 14 Dec 2026 15:17): Express Local Delivery stays available all day;
  * orders at or after 12:00 PM (Toronto time) are delivered by 12:00 PM the following day. Free Standard remains available.
