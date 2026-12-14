@@ -102,7 +102,7 @@ with sync_playwright() as pw:
         ok(cb["y"] >= sb["y"] + sb["height"] - 1, f"{vw}px secure line sits under the CTA")
         ok(p.get_by_test_id("cart-charges-note").inner_text().strip() == "Shipping and applicable taxes are calculated at checkout.", f"{vw}px charges note")
         dn = p.get_by_test_id("cart-delivery-note").inner_text()
-        ok("Express Same-Day Delivery: order before 12:00 PM (Toronto time) for delivery by 8:00 PM the same day." in dn and "Orders placed at or after 12:00 PM (Toronto time) go by Standard Delivery: 1–3 business days." in dn and "calendar days" not in dn and "Your delivery option and cost are confirmed at checkout." in dn and p.get_by_test_id("cart-delivery-note").locator("input,select,[role=radio]").count() == 0, f"{vw}px delivery explanation, no selector")
+        ok("Express Same-Day Delivery: order before 12:00 PM (Toronto time) for delivery by 8:00 PM the same day." in dn and "Ordering at or after 12:00 PM (Toronto time)? Your Express delivery arrives by 12:00 PM the following day." in dn and "calendar days" not in dn and "Your delivery option and cost are confirmed at checkout." in dn and p.get_by_test_id("cart-delivery-note").locator("input,select,[role=radio]").count() == 0, f"{vw}px delivery explanation, no selector")
         # Double click adds once; the confirmation shows and takes focus; the added item is no longer offered.
         first = up.get_by_test_id("upsell-add").first; name = first.inner_text()
         first.dblclick(); p.wait_for_timeout(500)

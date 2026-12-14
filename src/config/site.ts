@@ -17,8 +17,8 @@ export const site = {
   /**
    * THE delivery policy (owner, 14 Dec 2026). Every page reads it from here through src/lib/delivery.ts.
    * - Standard: free, 1–3 business days (`deliveryServices.standard`).
-   * - Toronto only: Express Same-Day, see `deliveryServices.sameDay`. Orders at or after the cutoff go by
-   *   Standard Delivery (owner, 14 Dec 2026 01:37: no other service exists).
+   * - Express Local Delivery, see `deliveryServices.sameDay`: before 12:00 PM by 8:00 PM the same day; at or after
+   *   12:00 PM by 12:00 PM the following day (owner, 14 Dec 2026 15:17). Free Standard is always available.
    * `region` is the zone key in src/config/delivery-zones.ts. `minDays`–`maxDays` are BUSINESS days.
    */
   delivery: [

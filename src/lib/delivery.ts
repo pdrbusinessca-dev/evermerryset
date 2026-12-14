@@ -25,10 +25,14 @@ export const standardWindow = `${std.minDays}–${std.maxDays} business days`;
 /** The one same-day promise, always with its conditions. */
 export const sameDayPromise = `Express Same-Day Delivery: order before ${sd.cutoffLabel} (Toronto time) for delivery by ${sd.deliverByLabel} the same day. Eligible ${sd.region} addresses only, subject to operational availability`;
 /**
- * What applies at or after the cutoff (owner, 14 Dec 2026 01:37): Standard Delivery, the only other service Shopify offers.
+ * What applies at or after the cutoff (owner, 14 Dec 2026 15:17): Express Local Delivery stays available all day;
+ * orders at or after 12:00 PM (Toronto time) are delivered by 12:00 PM the following day. Free Standard remains available.
  * No separate calendar-day promise is made.
  */
-export const afterCutoff = () => `Orders placed at or after ${sd.cutoffLabel} (Toronto time) go by Standard Delivery: ${standardWindow}`;
+/** Express delivery runs every day, Sundays included, through 22 Dec 2026 (owner, 14 Dec 2026 15:37). */
+export const expressSeason = "Express delivery runs every day, including Sundays, through December 22, 2026";
+export const afterCutoff = () =>
+  `Ordering at or after ${sd.cutoffLabel} (Toronto time)? Your Express delivery arrives by 12:00 PM the following day. ${expressSeason}`;
 
 /** Short figure for estimate cards. */
 export function estimateFigure(d: DeliveryRegion): string {
