@@ -1,5 +1,5 @@
 # Production-domain configuration (build with NEXT_PUBLIC_SITE_URL=https://evermerry.ca, run against `next start -p 3100`).
-# Host-based behaviour (www redirect, HSTS, noindex elsewhere) is checked by sending the Host header the real domain would send.
+# Host-based behaviour (HSTS, noindex elsewhere) is checked by sending the Host header the real domain would send.
 import json, re, urllib.request, http.client
 res = []
 def ok(c, m): res.append(("PASS " if c else "FAIL ") + m)
@@ -27,11 +27,9 @@ ld = [json.loads(x) for x in re.findall(r'<script type="application/ld\+json"[^>
 flat = json.dumps(ld)
 urls = re.findall(r'"(https?://[^"]+)"', flat)
 ok(ld and all(u.startswith("https://evermerry.ca") or u.startswith("https://schema.org") or u.startswith("https://cdn.shopify.com") for u in urls), f"structured data URLs all on https://evermerry.ca ({len(urls)})")
-# www → apex, one hop, path and query kept
-st, h, _ = get("/delivery?size=7ft", "www.evermerry.ca")
-ok(st == 308 and h.get("Location") == "https://evermerry.ca/delivery?size=7ft", f"www → https://evermerry.ca, one permanent redirect ({st} {h.get('Location')})")
+# www → apex is Vercel's job (domain settings): the app must not redirect by host, or the two can loop
 st, h, _ = get("/", "www.evermerry.ca")
-ok(st == 308 and h.get("Location") in ("https://evermerry.ca", "https://evermerry.ca/"), f"www root → https://evermerry.ca/ ({st} {h.get('Location')})")
+ok(st == 200, f"the app itself does not redirect www ({st} {h.get('Location')})")
 st, h, _ = get("/", "evermerry.ca")
 ok(st == 200, "apex serves the site directly (no redirect loop)")
 # Any other host: never indexed

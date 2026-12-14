@@ -14,8 +14,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/products/:handle", destination: "/#offer", permanent: false },
-      // www.evermerry.ca → https://evermerry.ca (same path and query), one permanent hop.
-      { source: "/:path*", has: [{ type: "host", value: "www.evermerry.ca" }], destination: "https://evermerry.ca/:path*", permanent: true },
+      // No host redirects here: www ↔ apex is set in Vercel's domain settings, and a second rule can loop.
     ];
   },
   async headers() {

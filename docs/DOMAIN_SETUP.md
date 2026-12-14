@@ -22,7 +22,7 @@ The zone serial is 2026121300, so the zone was last edited on 13 Dec 2026.
 - Every indexable page has its own canonical URL, `og:url`, Open Graph and X/Twitter image, all absolute HTTPS on evermerry.ca.
 - `sitemap.xml` and `robots.txt` use https://evermerry.ca. Builds for any other URL block all crawling.
 - Structured data (Organization, Product, offers) uses https://evermerry.ca.
-- `www.evermerry.ca/<path>` → `https://evermerry.ca/<path>`: one permanent (308) redirect, path and query kept.
+- `www.evermerry.ca/<path>` → `https://evermerry.ca/<path>`: one permanent (308) redirect, path and query kept. Set in Vercel → Project → Domains only (not in `next.config.ts`): `evermerry.ca` serves Production.
 - `Strict-Transport-Security: max-age=31536000` on evermerry.ca (no preload, no subdomains).
 - Any other host (a platform or preview URL) answers with `X-Robots-Tag: noindex`.
 - Checked by `tests/domain_check.py`.
