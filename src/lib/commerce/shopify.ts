@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { currentLineAmounts, currentSubtotalCents, hasStaleLines, toCents } from "./cart-pricing";
 import type {
   CartLineInput,
   CheckoutAttributes,
@@ -57,7 +58,6 @@ async function storefront<T>(query: string, variables: Record<string, unknown> =
   return json.data as T;
 }
 
-const toCents = (amount: string) => Math.round(parseFloat(amount) * 100);
 
 /* ---------- Products ---------- */
 
@@ -265,6 +265,9 @@ type UserErrors = { userErrors: { message: string; code?: string | null }[]; war
 const sumCents = (xs: { discountedAmount: { amount: string } }[] | undefined) => (xs ?? []).reduce((n, d) => n + toCents(d.discountedAmount.amount), 0);
 
 function mapCart(c: RawCart): ShopifyCart {
+  // Safety net: if Shopify still has an old saved price for a line, show the variant's current price
+  // (what checkout charges) rather than the stale amount. cartGet normally refreshes the cart first.
+  const stale = hasStaleLines(c.lines.nodes);
   const lines = c.lines.nodes.map((l) => ({
     id: l.id,
     variantId: l.merchandise.id,
@@ -273,19 +276,20 @@ function mapCart(c: RawCart): ShopifyCart {
     productId: l.merchandise.product.id,
     productHandle: l.merchandise.product.handle,
     productTitle: l.merchandise.product.title,
-    unitPriceCents: toCents(l.cost.amountPerQuantity.amount),
-    lineTotalCents: toCents(l.cost.totalAmount.amount),
+    ...(stale ? currentLineAmounts(l) : { unitPriceCents: toCents(l.cost.amountPerQuantity.amount), lineTotalCents: toCents(l.cost.totalAmount.amount) }),
     discountCents: sumCents(l.discountAllocations),
     available: l.merchandise.availableForSale,
     image: l.merchandise.image ? { src: l.merchandise.image.url, alt: l.merchandise.image.altText ?? l.merchandise.product.title, width: l.merchandise.image.width, height: l.merchandise.image.height } : null,
   }));
   const lineDiscounts = lines.reduce((n, l) => n + l.discountCents, 0);
+  const shopifySubtotal = toCents(c.cost.subtotalAmount.amount);
+  const subtotalCents = stale ? currentSubtotalCents(c.lines.nodes) - lineDiscounts : shopifySubtotal;
   return {
     id: c.id,
     checkoutUrl: c.checkoutUrl,
     totalQuantity: c.totalQuantity,
-    subtotal: { amountCents: toCents(c.cost.subtotalAmount.amount), currency: "CAD" },
-    total: { amountCents: toCents(c.cost.totalAmount.amount), currency: "CAD" },
+    subtotal: { amountCents: subtotalCents, currency: "CAD" },
+    total: { amountCents: toCents(c.cost.totalAmount.amount) + (subtotalCents - shopifySubtotal), currency: "CAD" },
     discountCents: sumCents(c.discountAllocations) + lineDiscounts,
     lines,
     discountCodes: c.discountCodes ?? [],
@@ -319,7 +323,18 @@ export async function cartCreate(lines: CartLineInput[], attributes: CheckoutAtt
 
 export async function cartGet(cartId: string) {
   const data = await storefront<{ cart: RawCart | null }>(`query($id: ID!) { cart(id: $id) { ${CART_FIELDS} } }`, { id: cartId });
-  return data.cart ? mapCart(data.cart) : null;
+  if (!data.cart) return null;
+  // A cart saved before a price change keeps its old line prices until it is modified. Re-saving the same
+  // lines and quantities makes Shopify reprice them at the current variant prices (items, sizes, quantities,
+  // discount codes and attributes are kept). If that fails, mapCart still shows current prices.
+  if (hasStaleLines(data.cart.lines.nodes)) {
+    try {
+      return await cartLinesUpdate(cartId, data.cart.lines.nodes.map((l) => ({ lineId: l.id, quantity: l.quantity })));
+    } catch {
+      return mapCart(data.cart);
+    }
+  }
+  return mapCart(data.cart);
 }
 
 export async function cartLinesAdd(cartId: string, lines: CartLineInput[]) {
