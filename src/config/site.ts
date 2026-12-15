@@ -21,10 +21,13 @@ export const site = {
    *   12:00 PM by 12:00 PM the following day (owner, 14 Dec 2026 15:17). Free Standard is always available.
    * `region` is the zone key in src/config/delivery-zones.ts. `minDays`–`maxDays` are BUSINESS days.
    */
+  // One region (owner, 14 Dec 2026 22:17): Toronto and the GTA, exactly the FSAs in src/config/delivery-zones.ts.
   delivery: [
-    { region: "Toronto", label: "Inside Toronto", sameDay: true, withinDays: 3 },
-    { region: "Outside Toronto", label: "Outside Toronto", sameDay: false, minDays: 1, maxDays: 3 },
-  ],
+    { region: "Toronto", label: "Toronto & GTA", sameDay: true, withinDays: 3 },
+  ] as readonly (
+    | { region: "Toronto" | "Outside Toronto"; label: string; sameDay: true; withinDays: number }
+    | { region: "Toronto" | "Outside Toronto"; label: string; sameDay: false; minDays: number; maxDays: number }
+  )[],
 } as const;
 
 /**

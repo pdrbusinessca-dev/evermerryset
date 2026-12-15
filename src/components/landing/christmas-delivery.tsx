@@ -8,7 +8,6 @@ import { DeliveryVanArt } from "@/components/ui/delivery-van";
 import { PostalCodeCta } from "./postal-code-cta";
 
 const toronto = site.delivery.find((d) => d.region === svc.freeStandardRegion);
-const outside = site.delivery.find((d) => !d.sameDay);
 const sd = svc.sameDay;
 
 /* Line icons: forest green strokes, one champagne-gold accent each. */
@@ -80,11 +79,9 @@ export function ChristmasDelivery() {
               <Benefit glyph={<Clock />} title="Express Same-Day Delivery">
                 {sameDayPromise}. {toronto.sameDay && <>{afterCutoff()}.</>}
               </Benefit>
-              {outside && !outside.sameDay && (
-                <Benefit glyph={<Pin />} title="Fast Delivery to Your Area">
-                  Outside Toronto, Standard Delivery takes {standardWindow}.
-                </Benefit>
-              )}
+              <Benefit glyph={<Pin />} title="Fast Delivery to Your Area">
+                Toronto and the GTA, including North York, Scarborough, Etobicoke, Mississauga, Brampton, Vaughan, Markham and Richmond Hill.
+              </Benefit>
             </ul>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
