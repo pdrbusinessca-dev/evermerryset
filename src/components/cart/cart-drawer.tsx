@@ -4,7 +4,8 @@ import { AnimatePresence, m } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { OPEN_CART } from "@/lib/ui-events";
 import { formatPrice } from "@/lib/format";
-import { ButtonLink } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { useCheckout } from "./use-checkout";
 import { CartLineItems, useCartItems } from "./cart-lines";
 import { CartUpsell } from "./cart-upsell";
 
@@ -17,6 +18,8 @@ export function CartDrawer() {
   const panel = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const { items, subtotal, count, error, pending } = useCartItems();
+  // Straight to Shopify's checkout with this cart (owner, 14 Dec 2026 23:35): no extra review page.
+  const { checkout, pending: opening, message } = useCheckout();
 
   const close = useCallback(() => setOpen(false), []);
 
@@ -114,14 +117,15 @@ export function CartDrawer() {
                   <span className="font-semibold">{formatPrice(subtotal)}</span>
                 </div>
                 <p className="mt-1 text-sm text-muted">Shipping and applicable taxes are calculated at checkout.</p>
-                {error && (
+                {(message ?? error) && (
                   <p role="alert" className="mt-2 text-sm font-semibold text-holly-dark">
-                    {error}
+                    {message ?? error}
                   </p>
                 )}
-                <ButtonLink href="/cart" onClick={close} className="mt-4 w-full" aria-disabled={pending || undefined}>
-                  Review order and check out
-                </ButtonLink>
+                <Button onClick={checkout} disabled={pending || opening} className="mt-4 w-full" data-testid="drawer-checkout">
+                  {opening ? "Opening secure checkout…" : "Checkout"}
+                </Button>
+                <p className="mt-2 text-center text-sm text-muted">Secure checkout powered by Shopify.</p>
               </div>
             )}
           </m.div>

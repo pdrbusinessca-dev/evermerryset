@@ -104,11 +104,11 @@ with sync_playwright() as pw:
         def capture(route):
             handoff.append(route.request.url)
             route.fulfill(status=200, content_type="text/html", body="<p>captured</p>")
-        p.route(re.compile(r"https://cahsne-1g\.myshopify\.com/.*"), capture)
+        p.route(re.compile(r"https://(cahsne-1g\.myshopify\.com|checkout\.evermerry\.ca)/.*"), capture)
         p.get_by_test_id("checkout").click()
         p.wait_for_timeout(8000)
         url = handoff[0] if handoff else ""
-        ok(url.startswith("https://cahsne-1g.myshopify.com/cart/c/"), f"{tag} checkout hands over to Shopify's own checkout URL")
+        ok(re.match(r"https://(cahsne-1g\.myshopify\.com|checkout\.evermerry\.ca)/cart/c/", url) is not None, f"{tag} checkout hands over to Shopify's own checkout URL")
         with open(f"/tmp/sf/handoff-{vw}.txt", "w") as fh:
             fh.write(url)
         ok(not p.errs or all("myshopify" in e or "shopify" in e.lower() for e in p.errs), f"{tag} no site errors {p.errs[:3]}")
@@ -128,9 +128,9 @@ with sync_playwright() as pw:
     ok(lines.get("Red Velvet Christmas Tree Skirt") == ("gid://shopify/ProductVariant/69728954712288", "9.9", 1), f"Shopify's cart line: skirt variant 69728954712288 at 9.90 × 1 {lines.get('Red Velvet Christmas Tree Skirt')}")
     ok(cart["cost"]["subtotalAmount"] == {"amount": "53.8", "currencyCode": "CAD"}, f"Shopify's cart subtotal {cart['cost']['subtotalAmount']}")
     handoff = []
-    p.route(re.compile(r"https://cahsne-1g\.myshopify\.com/.*"), lambda r: (handoff.append(r.request.url), r.fulfill(status=200, content_type="text/html", body="<p>captured</p>")))
+    p.route(re.compile(r"https://(cahsne-1g\.myshopify\.com|checkout\.evermerry\.ca)/.*"), lambda r: (handoff.append(r.request.url), r.fulfill(status=200, content_type="text/html", body="<p>captured</p>")))
     p.get_by_test_id("checkout").click(); p.wait_for_timeout(8000)
-    ok(handoff and handoff[0].startswith("https://cahsne-1g.myshopify.com/cart/c/"), "6 ft + skirt: checkout hands over to Shopify")
+    ok(handoff and re.match(r"https://(cahsne-1g\.myshopify\.com|checkout\.evermerry\.ca)/cart/c/", handoff[0]) is not None, "6 ft + skirt: checkout hands over to Shopify")
     with open("/tmp/sf/handoff-skirt.txt", "w") as fh:
         fh.write(handoff[0] if handoff else "")
     ctx.close()

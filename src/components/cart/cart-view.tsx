@@ -1,10 +1,7 @@
 "use client";
-import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
-import { beginCheckout } from "@/app/cart/actions";
-import { readConsent } from "@/lib/consent";
-import { metaContents, readCookie, trackMeta } from "@/lib/analytics/meta-client";
-import { checkoutEventsBy, metaContentId } from "@/lib/analytics/meta";
-import { applyDiscountCode, setRemoteCart, useCart } from "@/lib/cart";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { applyDiscountCode, useCart } from "@/lib/cart";
+import { useCheckout } from "./use-checkout";
 import { SAVED_CODE_KEY } from "@/lib/discount";
 import { formatPrice } from "@/lib/format";
 import { toronto, afterCutoff, sameDayPromise, standardWindow } from "@/lib/delivery";
@@ -21,8 +18,7 @@ import { CartUpsell } from "./cart-upsell";
 export function CartView({ disclosures }: { disclosures: ReactNode }) {
   const cart = useCart();
   const { lines, count, subtotalCents, discountCents, totalCents, discountCodes, mode, pending: cartPending, error: cartError } = cart;
-  const [message, setMessage] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const { checkout, pending, message } = useCheckout();
   const codeId = useId();
   const [code, setCode] = useState("");
   const [codeNote, setCodeNote] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
@@ -61,35 +57,6 @@ export function CartView({ disclosures }: { disclosures: ReactNode }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, cart.ready, lines.length]);
-
-  function checkout() {
-    setMessage(null);
-    const adConsent = Boolean(readConsent()?.advertising);
-    start(async () => {
-      const result = await beginCheckout({ adConsent, fbp: adConsent ? readCookie("_fbp") : undefined, fbc: adConsent ? readCookie("_fbc") : undefined });
-      if (result.status === "redirect") {
-        setRemoteCart(result.cart);
-        // InitiateCheckout only now: Shopify has the cart and the customer is on the way to its checkout.
-        if (checkoutEventsBy === "site") {
-          trackMeta("InitiateCheckout", {
-            value: result.cart.subtotalCents / 100,
-            contentIds: result.cart.lines.map((l) => metaContentId(l.variantId)),
-            contentName: result.cart.lines.map((l) => l.productTitle).join(" + "),
-            contents: metaContents(result.cart.lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity, priceCents: l.unitPriceCents }))),
-            productIds: result.cart.lines.map((l) => metaContentId(l.productId)),
-            numItems: result.cart.totalQuantity,
-          });
-        }
-        // A short pause lets the Pixel request leave before the page changes.
-        window.setTimeout(() => window.location.assign(result.url), 300);
-      } else if (result.status === "unconfigured") setMessage("Online checkout is not open yet. No order has been placed and you have not been charged.");
-      else if (result.status === "empty") setMessage("Your cart is empty.");
-      else if (result.status === "unavailable") {
-        setRemoteCart(result.cart);
-        setMessage(`${result.titles.join(", ")} ${result.titles.length === 1 ? "is" : "are"} no longer available. Please remove ${result.titles.length === 1 ? "it" : "them"} to continue.`);
-      } else setMessage(result.message);
-    });
-  }
 
   if (mode === "shopify" && !cart.ready) {
     return (
