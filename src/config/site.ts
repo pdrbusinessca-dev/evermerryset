@@ -56,7 +56,7 @@ export const deliveryServices = {
      * Toronto FSAs the owner has verified as serviceable same-day, e.g. ["M5V"]. Empty = none verified yet, so
      * the postal code checker makes no same-day claim for any address. null = every Toronto-zone FSA.
      */
-    eligibleFsas: [] as readonly string[] | null,
+    eligibleFsas: null as readonly string[] | null, // every FSA in src/config/delivery-zones.ts (owner, 14 Dec 2026 22:17)
   },
 } as const;
 

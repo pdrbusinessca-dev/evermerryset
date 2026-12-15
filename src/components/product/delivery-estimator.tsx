@@ -4,7 +4,7 @@ import { useId, useState, useSyncExternalStore } from "react";
 import { deliveryServices as svc, whatsapp, whatsappUrl } from "@/config/site";
 import { WhatsAppIcon } from "@/components/support/whatsapp-icon";
 import { normalizePostalCode, zoneFor } from "@/config/delivery-zones";
-import { beforeSameDayCutoff, deliveryFor, afterCutoff, standardWindow } from "@/lib/delivery";
+import { beforeSameDayCutoff, deliveryFor, expressPrice, standardWindow } from "@/lib/delivery";
 
 const STORAGE_KEY = "em_postal_v1"; // this browser session only
 
@@ -154,37 +154,29 @@ export function DeliveryEstimator({ anchor }: { anchor?: string } = {}) {
             className="mt-3 flex gap-3 rounded-2xl border border-pine/25 bg-surface px-4 py-3.5 shadow-[0_10px_24px_-20px_rgb(14_36_29/0.5)]"
             data-state={result.beforeCutoff ? "same-day" : "same-day-after-cutoff"}
           >
-            {result.beforeCutoff ? <CheckMark /> : <Van />}
+            <CheckMark />
             <div className="min-w-0">
-              {result.beforeCutoff ? (
-                <>
-                  <p className="text-[1.0625rem] font-semibold leading-snug tracking-[-0.01em] text-pine" data-testid="delivery-headline">
-                    Great news! Express Same-Day: order before {svc.sameDay.cutoffLabel} for delivery by {svc.sameDay.deliverByLabel} today.
-                  </p>
-                  <p className="mt-1 text-[0.9375rem] font-medium leading-snug text-ink">
-                    {afterCutoff()}.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p className="text-[1.0625rem] font-semibold leading-snug tracking-[-0.01em] text-pine" data-testid="delivery-headline">
-                    Great news! We deliver to your area.
-                  </p>
-                  <p className="mt-1 text-[0.9375rem] font-medium leading-snug text-ink">
-                    {afterCutoff()}.
-                  </p>
-                </>
-              )}
-              {result.free && (
-                <p className="mt-1 text-[0.9375rem] font-medium text-pine" data-testid="delivery-free">
-                  Free standard delivery.
-                </p>
-              )}
+              <p className="text-[1.0625rem] font-semibold leading-snug tracking-[-0.01em] text-pine" data-testid="delivery-headline">
+                Great news! We deliver to your area.
+              </p>
+              <p className="mt-2 text-[0.9375rem] font-semibold text-pine" data-testid="delivery-express">
+                EXPRESS LOCAL DELIVERY — {expressPrice}
+              </p>
+              <ul className="mt-0.5 text-[0.9375rem] leading-snug text-ink">
+                <li className={result.beforeCutoff ? "font-medium" : undefined}>
+                  Before {svc.sameDay.cutoffLabel}: Delivered by {svc.sameDay.deliverByLabel} today.
+                </li>
+                <li className={result.beforeCutoff ? undefined : "font-medium"}>
+                  At or after {svc.sameDay.cutoffLabel}: Delivered by 12:00 PM the following day.
+                </li>
+                <li>Available every day, including Sundays, through December 22, 2026.</li>
+              </ul>
+              <p className="mt-2 text-[0.9375rem] font-semibold text-pine" data-testid="delivery-free">
+                FREE STANDARD DELIVERY
+              </p>
+              <p className="text-[0.9375rem] leading-snug text-ink">Estimated delivery: {standardWindow}.</p>
               <p className="mt-1.5 text-sm leading-snug text-muted">
-                {result.beforeCutoff
-                  ? `Same-day delivery is ${svc.sameDay.conditions}; the cutoff is ${svc.sameDay.cutoffLabel} Toronto local time. Standard Delivery: ${standardWindow}.`
-                  : `Same-day delivery may be available for orders placed before ${svc.sameDay.cutoffLabel} (Toronto local time), ${svc.sameDay.conditions}. Standard Delivery: ${standardWindow}.`}{" "}
-                {result.code}. Your delivery details are confirmed at checkout.
+                {result.code}. Toronto time. All prices in CAD; applicable taxes are calculated at checkout, where you choose your delivery option.
               </p>
             </div>
           </div>
@@ -198,7 +190,6 @@ export function DeliveryEstimator({ anchor }: { anchor?: string } = {}) {
               </p>
               <p className="mt-1 text-[0.9375rem] font-medium leading-snug text-ink">
                 Standard Delivery: estimated {standardWindow}.
-                {result.free && <span className="block text-sm font-normal text-muted">Same-day eligibility for your address isn&apos;t confirmed online yet. Message us to ask.</span>}
               </p>
               {result.free && (
                 <p className="mt-1 text-[0.9375rem] font-medium text-pine" data-testid="delivery-free">

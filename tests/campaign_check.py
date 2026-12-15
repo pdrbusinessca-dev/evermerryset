@@ -32,13 +32,13 @@ with sync_playwright() as pw:
         ok(foc=="delivery-check-input" and 0<=inview["y"]<vh, f"{vw}px 'Check your postal code' opens the checker and focuses the field")
         p.keyboard.type("M5V 2T6"); p.keyboard.press("Enter"); p.wait_for_timeout(300)
         r=p.get_by_test_id("delivery-result").inner_text()
-        # No Toronto postal code is confirmed for same-day yet: Standard Delivery only, and no same-day promise.
-        ok("Free standard delivery." in r and "Standard Delivery: estimated 1–3 business days." in r and "Same-day eligibility for your address isn't confirmed online yet." in r and "8:00 PM" not in r and "calendar days" not in r, f"{vw}px Toronto code: free standard delivery and same-day terms")
+        # Every covered code (owner, 14 Dec 2026 22:17): Express $12.00 with both deadlines, plus FREE Standard.
+        ok("EXPRESS LOCAL DELIVERY — $12.00" in r and "Delivered by 8:00 PM today." in r and "Delivered by 12:00 PM the following day." in r and "FREE STANDARD DELIVERY" in r and "Estimated delivery: 1–3 business days." in r and "isn't confirmed online yet" not in r and "calendar days" not in r, f"{vw}px Toronto code: Express $12.00 and free standard delivery")
         # outside Toronto: no free, no express
-        p.fill("#delivery-check-input","L4K 1A1"); p.locator("#delivery-check button[type=submit]").click(); p.wait_for_timeout(300)
+        p.fill("#delivery-check-input","l4k1a1"); p.locator("#delivery-check button[type=submit]").click(); p.wait_for_timeout(300)
         r2=p.get_by_test_id("delivery-result").inner_text()
-        # Outside-Toronto zones are not confirmed: no estimate, no free or same-day claim, contact us.
-        ok("Free" not in r2 and "same-day" not in r2.lower() and "1–3" not in r2 and "We can't confirm delivery to L4K 1A1 online yet." in r2 and "contact us" in r2, f"{vw}px outside Toronto: 1–3 days, no free or same-day claim")
+        # GTA (Vaughan) is covered too, and lowercase/no-space input is normalized.
+        ok("L4K 1A1" in r2 and "EXPRESS LOCAL DELIVERY — $12.00" in r2 and "FREE STANDARD DELIVERY" in r2, f"{vw}px GTA (Vaughan) code: Express $12.00 and free standard")
         p.fill("#delivery-check-input","T2P 1J9"); p.locator("#delivery-check button[type=submit]").click(); p.wait_for_timeout(300)
         ok("contact us" in p.get_by_test_id("delivery-result").inner_text(), f"{vw}px unlisted area: asked to contact us")
         # primary/secondary CTAs
