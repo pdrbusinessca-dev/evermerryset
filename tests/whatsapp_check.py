@@ -19,7 +19,7 @@ with sync_playwright() as pw:
         ck=p.locator("section[aria-label='Cookie choices']").bounding_box()
         ok(not overlap(bb,ck), f"{vw}px button clears the cookie banner")
         ok(btn.get_attribute("aria-label")=="Chat with EverMerry on WhatsApp" and btn.evaluate("e=>getComputedStyle(e).animationName")=="wa-breathe", f"{vw}px labelled, gently pulsing")
-        ok(btn.evaluate("e=>getComputedStyle(e).backgroundColor")=="rgb(29, 74, 58)", f"{vw}px forest-green button")
+        ok(btn.evaluate("e=>getComputedStyle(e).backgroundColor")=="rgb(1, 30, 10)", f"{vw}px forest-green button")
         p.get_by_role("button",name="Reject non-essential").click(); p.wait_for_timeout(600)
         bb2=btn.bounding_box(); ok(vh-(bb2["y"]+bb2["height"])<=26, f"{vw}px button settles back down once the banner closes")
         # 2. mobile purchase bar

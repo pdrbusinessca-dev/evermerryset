@@ -26,7 +26,7 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#0e241d" };
+export const viewport: Viewport = { themeColor: "#011507" };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const products = await commerce.getProducts();

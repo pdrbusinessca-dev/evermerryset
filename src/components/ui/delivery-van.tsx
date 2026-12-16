@@ -17,7 +17,7 @@ export function DeliveryVanArt({ width = 58, height = 36, wheel }: { width?: num
   const w = wheel ?? staticWheel;
   return (
     <svg viewBox="0 0 64 40" width={width} height={height} aria-hidden="true" focusable="false" className="overflow-visible">
-      <ellipse cx="32" cy="36.4" rx="26" ry="2.2" fill="rgb(14 36 29 / 0.16)" />
+      <ellipse cx="32" cy="36.4" rx="26" ry="2.2" fill="rgb(1 21 7 / 0.16)" />
       {/* cargo box */}
       <rect x="4" y="5" width="37" height="23" rx="3" fill="#ffffff" stroke="#d6dbd6" strokeWidth="0.8" />
       <path d="M4 8a3 3 0 0 1 3-3h31a3 3 0 0 1 3 3v1.2H4z" fill="#c8102e" />

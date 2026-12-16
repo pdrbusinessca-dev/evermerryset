@@ -25,7 +25,7 @@ function Truck({ spin }: { spin: MotionValue<number> }) {
 }
 
 function Step({ title, children, reached }: { title: string; children: ReactNode; reached: MotionValue<number> }) {
-  const color = useTransform(reached, [0, 1], ["#c9d6cf", "#1d4a3a"]);
+  const color = useTransform(reached, [0, 1], ["#c9d6cf", "#011e0a"]);
   return (
     <li className="relative pl-14 md:pl-0 md:pt-16">
       {/* Stage marker: a small dot on the line that fills as the van reaches it. */}

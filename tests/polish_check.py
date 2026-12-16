@@ -46,7 +46,7 @@ with sync_playwright() as pw:
         ok("Make Every Season Special." in txt and "Toronto, Ontario, Canada. Prices in CAD." in txt and f.get_by_role("img", name="EverMerry Canada").count() == 1, f"{vw}px brand area: logo, tagline, market line")
         styles = p.evaluate("""() => { const q = s => getComputedStyle(document.querySelector(s));
             return { panel: q('.ftr-panel').backdropFilter || q('.ftr-panel').webkitBackdropFilter, brand: q('.ftr-brand').backgroundColor, radius: q('.ftr-link').borderRadius, color: q('.ftr-link').color, h: document.querySelector('.ftr-link').getBoundingClientRect().height } }""")
-        ok("blur" in styles["panel"] and styles["radius"].startswith("9999") and styles["color"] == "rgb(29, 74, 58)" and styles["h"] >= 44, f"{vw}px frosted panels, pill links 44px+, forest text {styles}")
+        ok("blur" in styles["panel"] and styles["radius"].startswith("9999") and styles["color"] == "rgb(1, 30, 10)" and styles["h"] >= 44, f"{vw}px frosted panels, pill links 44px+, forest text {styles}")
         # Pills don't overlap each other, and nothing overflows.
         boxes = [a.bounding_box() for a in f.locator(".ftr-link").all()]
         overlap = any(a is not b2 and not (a["x"] + a["width"] <= b2["x"] + 0.5 or b2["x"] + b2["width"] <= a["x"] + 0.5 or a["y"] + a["height"] <= b2["y"] + 0.5 or b2["y"] + b2["height"] <= a["y"] + 0.5) for i, a in enumerate(boxes) for b2 in boxes[i + 1:])

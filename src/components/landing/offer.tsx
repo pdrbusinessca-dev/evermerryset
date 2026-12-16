@@ -16,7 +16,6 @@ import { Gallery } from "@/components/product/gallery";
 import { ProductInfo } from "@/components/product/product-info";
 import { AccessoryPicker } from "@/components/product/accessory-picker";
 import { DeliveryEstimator } from "@/components/product/delivery-estimator";
-import { ExpressCountdown } from "@/components/product/express-countdown";
 import { RatingLine } from "@/components/reviews/rating-summary";
 import { PaymentInfo } from "@/components/payments/payment-info";
 import type { RatingSummary } from "@/lib/reviews/types";
@@ -200,8 +199,7 @@ export function Offer({
             </p>
           </div>
 
-          {/* 4. Express cutoff countdown (Toronto time), then the delivery check */}
-          <ExpressCountdown />
+          {/* 4. Delivery check (the Express countdown was removed, owner 16 Dec 2026 02:23) */}
           <DeliveryEstimator anchor="delivery-check" />
 
           {/* Optional accessories, each added as its own cart line */}
