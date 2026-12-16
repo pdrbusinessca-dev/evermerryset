@@ -60,7 +60,7 @@ for (const width of [1440, 390]) {
   }
   await open("/");
   const hero = await run(`decodeURIComponent(document.querySelector(".hero-art img").currentSrc)`);
-  ok(hero.includes(width < 768 ? "hero-mobile-v7" : "hero-desktop-v6"), `${width}px hero banner`);
+  ok(hero.includes(width < 768 ? "hero-mobile-v8" : "hero-desktop-v7"), `${width}px hero banner`);
 }
 for (const l of links) ok((await fetch(BASE + l)).status < 400, `link ${l}`);
 

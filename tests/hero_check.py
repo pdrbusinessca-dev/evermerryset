@@ -1,7 +1,7 @@
 from playwright.sync_api import sync_playwright
 B="http://127.0.0.1:3100/"; res=[]
 def ok(c,m): res.append(("PASS " if c else "FAIL ")+m)
-DESK=("evermerry-hero-desktop-v6",1840/855); MOB=("evermerry-hero-mobile-v7",1086/1448)
+DESK=("evermerry-hero-desktop-v7",1752/897); MOB=("evermerry-hero-mobile-v8",1086/1448)
 with sync_playwright() as pw:
     b=pw.chromium.launch()
     for vw,vh in ((1440,900),(1024,768),(768,1024),(430,932),(390,844),(375,812)):
@@ -19,8 +19,8 @@ with sync_playwright() as pw:
         ok(info["fp"]=="high" and info["ld"]=="eager", f"{vw}px hero loads eagerly with high priority")
         # CTA overlay matches the drawn button
         hs=p.locator("[data-hotspot]"); ok(hs.count()==1, f"{vw}px one CTA overlay only")
-        hb=hs.bounding_box(); ix,iy=art["x"],art["y"]; sc=info["w"]/(1840 if vw>=768 else 1086)
-        exp=(337,714,1157,811) if vw>=768 else (70,1195,802,1333)
+        hb=hs.bounding_box(); ix,iy=art["x"],art["y"]; sc=info["w"]/(1752 if vw>=768 else 1086)
+        exp=(308,708,1121,805) if vw>=768 else (72,1194,800,1327)
         drawn_h=(exp[3]-exp[1])*sc
         d=[abs(hb["x"]-ix-exp[0]*sc),abs(hb["x"]+hb["width"]-ix-exp[2]*sc),abs(hb["y"]+hb["height"]/2-iy-(exp[1]+exp[3])/2*sc)]
         ok(max(d)<1.5 and hb["height"]>=44 and hb["height"]-drawn_h<=9.5, f"{vw}px CTA overlay sits on the drawn button (max error {max(d):.1f}px; drawn {drawn_h:.0f}px, target {hb['height']:.0f}px)")
@@ -29,7 +29,7 @@ with sync_playwright() as pw:
         lg=p.locator(".site-header .hdr-logo")
         top_hidden=lg.evaluate("e=>getComputedStyle(e).visibility")=="hidden"
         # header must not overlap the artwork logo
-        hdr=p.locator(".hdr-surface").bounding_box(); logo_top=art["y"]+art["height"]*(0.023 if vw>=768 else 0.024)
+        hdr=p.locator(".hdr-surface").bounding_box(); logo_top=art["y"]+art["height"]*(0.021 if vw>=768 else 0.023)
         ok(top_hidden and hdr["y"]+hdr["height"]<=logo_top+0.5, f"{vw}px header logo hidden while the artwork logo shows; header clear of it (header bottom {hdr['y']+hdr['height']:.0f} ≤ logo top {logo_top:.0f})")
         p.screenshot(path=f"/tmp/gal/hero-{vw}.png")
         p.mouse.wheel(0, art["height"]*0.6); p.wait_for_timeout(700)

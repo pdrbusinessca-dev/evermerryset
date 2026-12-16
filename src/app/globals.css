@@ -121,7 +121,7 @@
 /*
  * Hero banner artwork (owner-supplied, 14 Dec 2026; the files are untouched).
  * Below 48rem the vertical banner (1086 × 1448), from 48rem the wide banner
- * (1840 × 855), each at its native ratio: no crop, no stretch, no layout shift.
+ * (1752 × 897), each at its native ratio: no crop, no stretch, no layout shift.
  * Neither file has a site header drawn in; the real glass navigation floats above.
  */
 .hero-art {
@@ -169,7 +169,7 @@
 }
 @media (min-width: 48rem) {
   .hero-art {
-    aspect-ratio: 1840 / 855;
+    aspect-ratio: 1752 / 897;
   }
   .hero-hit {
     left: var(--d-l);
