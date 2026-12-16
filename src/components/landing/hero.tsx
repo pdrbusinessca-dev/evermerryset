@@ -56,7 +56,7 @@ export function Hero() {
         </picture>
         {/* Soft dissolve of the banner's lower edge into the page colour. */}
         <span aria-hidden className="hero-dissolve" />
-        <HeroHotspot id="shop" href="/#offer" label="Order your Christmas tree today" style={vars(b.hotspots.shop.mobile, b.hotspots.shop.desktop)} />
+        <HeroHotspot id="shop" href="/#offer" label="Order your tree now" style={vars(b.hotspots.shop.mobile, b.hotspots.shop.desktop)} />
       </div>
     </section>
   );

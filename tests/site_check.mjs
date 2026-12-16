@@ -53,14 +53,14 @@ for (const width of [1440, 390]) {
       overflow: document.documentElement.scrollWidth > innerWidth,
       broken: [...document.images].filter(i => i.complete && !i.naturalWidth && i.getClientRects().length).length,
       links: [...document.querySelectorAll("a[href^='/']")].map(a => a.getAttribute("href").split("#")[0]).filter(Boolean),
-      old: /unionville|markham|139 main|\\$12\\.00/i.test(document.body.innerText),
+      old: /unionville|139 main/i.test(document.body.innerText), // old address; Markham coverage and $12.00 Express are approved (Dec 14)
     })`));
     r.links.forEach((l) => links.add(l));
     ok(!r.overflow && !r.broken && !errors.length && !r.old, `${width}px ${path}: overflow=${r.overflow} brokenImages=${r.broken} oldContent=${r.old} errors=${errors.length ? errors.join(" | ") : 0}`);
   }
   await open("/");
   const hero = await run(`decodeURIComponent(document.querySelector(".hero-art img").currentSrc)`);
-  ok(hero.includes(width < 768 ? "hero-mobile-v6" : "hero-desktop-v5"), `${width}px hero banner`);
+  ok(hero.includes(width < 768 ? "hero-mobile-v7" : "hero-desktop-v6"), `${width}px hero banner`);
 }
 for (const l of links) ok((await fetch(BASE + l)).status < 400, `link ${l}`);
 
@@ -81,7 +81,8 @@ const estimate = async (code) => {
 };
 const toronto = await estimate("M5V 2T6");
 ok(toronto.includes("1–3 business days") && !/order before .* today/i.test(toronto), "Toronto code: standard delivery, no unverified same-day claim");
-ok((await estimate("L4K 1A1")).includes("can't confirm delivery"), "unconfirmed area: no delivery promise");
+ok((await estimate("L4K 1A1")).includes("EXPRESS LOCAL DELIVERY"), "GTA (Vaughan) code: Express offered");
+ok((await estimate("K1A 0A9")).includes("can't confirm delivery"), "area outside coverage: no delivery promise");
 ok(await click("Add to cart"), "add to cart");
 await sleep(1200);
 await open("/cart");

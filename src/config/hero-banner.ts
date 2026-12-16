@@ -1,5 +1,5 @@
 /**
- * Hero banner artwork (owner, 14 Dec 2026 01:53): desktop v5 (1672 × 941), mobile v6 (1086 × 1448), as supplied.
+ * Hero banner artwork (owner, 16 Dec 2026 02:05): desktop v6 (1840 × 855), mobile v7 (1086 × 1448), as supplied.
  * The CTA is part of the artwork; one transparent link sits over it, using the
  * button box measured from the pixels (in % of the shown image).
  *
@@ -8,7 +8,7 @@
  */
 const pct = (v: number, total: number) => `${((v / total) * 100).toFixed(3)}%`;
 
-const D = { w: 1672, h: 941 };
+const D = { w: 1840, h: 855 };
 const M = { w: 1086, h: 1448 };
 
 const box = (x0: number, y0: number, x1: number, y1: number, w: number, h: number) => ({
@@ -19,26 +19,26 @@ const box = (x0: number, y0: number, x1: number, y1: number, w: number, h: numbe
 });
 
 export const heroBanner = {
-  desktop: { src: "/images/hero/evermerry-hero-desktop-v5.png", width: D.w, height: D.h },
-  mobile: { src: "/images/hero/evermerry-hero-mobile-v6.png", width: M.w, height: M.h },
+  desktop: { src: "/images/hero/evermerry-hero-desktop-v6.png", width: D.w, height: D.h },
+  mobile: { src: "/images/hero/evermerry-hero-mobile-v7.png", width: M.w, height: M.h },
   /**
    * Bottom of the EverMerry logo drawn in the artwork, as a fraction of the
    * banner height (measured from the pixels). While it is on screen the
    * header hides its own logo, so the brand mark never appears twice.
    */
-  logoEnd: { mobile: 0.15, desktop: 0.19 },
+  logoEnd: { mobile: 0.18, desktop: 0.24 },
   /** Viewports at or above this width (768px) get the desktop composition. */
   desktopFrom: "48rem",
-  headline: "Bring the Magic of Christmas Home",
+  headline: "Get Your Christmas Tree Delivered in the Next 24 Hours",
   // One <img> serves both banners, so the alt describes what they share; delivery terms are in the page text.
-  alt: "EverMerry Canada. Bring the Magic of Christmas Home. Premium Christmas trees, delivered fast across Toronto. Same-day delivery for eligible Toronto addresses: order before 12:00 PM for delivery by 8:00 PM, subject to availability. Standard delivery in 1–3 business days. Order your Christmas tree today.",
-  // Both banners print: same-day when ordered before 12:00 PM, delivered by 8:00 PM; standard 1–3 business days.
-  // Neither prints the eligibility conditions: the page text and the alt text state them.
+  alt: "EverMerry, Toronto, Canada. Get your Christmas tree delivered in the next 24 hours. Express delivery available: order before 12:00 PM for delivery by 8:00 PM the same day, or after 12:00 PM for delivery by 12:00 PM the next day, in eligible Toronto and GTA areas. Premium quality trees. Order your tree now.",
+  // Both banners print: delivered in the next 24 hours; Express delivery available; Standard "2–4 days in Toronto"
+  // (the site and checkout say 1–3 business days). Neither prints eligibility; the page text and alt text state it.
   hotspots: {
-    // "Order Your Christmas Tree Today": measured from the artwork's pixels.
+    // "Order Your Tree Now": measured from the artwork's pixels (16 Dec 2026).
     shop: {
-      desktop: box(502, 723, 1215, 813, D.w, D.h),
-      mobile: box(248, 1073, 832, 1205, M.w, M.h),
+      desktop: box(337, 714, 1157, 811, D.w, D.h),
+      mobile: box(70, 1195, 802, 1333, M.w, M.h),
     },
   },
 } as const;
